@@ -1,4 +1,4 @@
-const CACHE = 'studio-av-v3.0';
+const CACHE = 'studio-av-v3.1';
 const ASSETS = ['./', './index.html'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Studio Audio & Video · v3.0</title>
+  <title>Studio Audio & Video · v3.1</title>
 
   <!-- Metatags Nativas iOS / PWA Standalone -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -261,13 +261,16 @@
         <div class="min-w-0 leading-tight">
           <div class="text-[13px] font-bold tracking-tight text-white flex items-center gap-1.5">
             <span>Studio AV</span>
-            <span class="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-[#22d3ee] font-mono">v3.0</span>
+            <span class="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-[#22d3ee] font-mono">v3.1</span>
           </div>
-          <div id="headerFileName" class="text-[10px] text-zinc-400 truncate max-w-[125px]">Nenhuma mídia</div>
+          <div id="headerFileName" class="text-[10px] text-zinc-400 truncate max-w-[110px]">Nenhuma mídia</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 flex-shrink-0">
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button id="quickPresetsBtn" type="button" title="Central de Presets" class="h-8 px-2 rounded-lg text-[10px] font-bold bg-[#f59e0b]/15 border border-[#f59e0b]/45 text-[#f59e0b] active:scale-95">
+          Presets
+        </button>
         <button id="undoBtn" type="button" title="Desfazer" disabled class="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-zinc-200 disabled:opacity-30 active:scale-95">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
         </button>
@@ -753,26 +756,30 @@
           <!-- Sliders de Cor -->
           <div class="grid grid-cols-2 gap-2">
             <div class="ios-subcard p-2.5 space-y-1.5">
-              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">EXPOSIÇÃO</span><span id="valExp" class="text-white font-bold">0</span></div>
+              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">EXPOSIÇÃO</span><span id="valExp" class="text-white font-bold">0.00</span></div>
               <input id="slExp" type="range" min="-100" max="100" step="1" value="0" data-default="0" class="pro-slider" />
             </div>
             <div class="ios-subcard p-2.5 space-y-1.5">
-              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">CONTRASTE</span><span id="valCon" class="text-white font-bold">0</span></div>
+              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">CONTRASTE</span><span id="valCon" class="text-white font-bold">0%</span></div>
               <input id="slCon" type="range" min="-100" max="100" step="1" value="0" data-default="0" class="pro-slider" />
             </div>
             <div class="ios-subcard p-2.5 space-y-1.5">
-              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">SATURAÇÃO</span><span id="valSat" class="text-white font-bold">0</span></div>
-              <input id="slSat" type="range" min="-100" max="100" step="1" value="0" data-default="0" class="pro-slider amber-thumb" />
+              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">LUZES (HIGH)</span><span id="valHigh" class="text-white font-bold">0%</span></div>
+              <input id="slHigh" type="range" min="-100" max="100" step="1" value="0" data-default="0" class="pro-slider" />
             </div>
             <div class="ios-subcard p-2.5 space-y-1.5">
-              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">TEMPERATURA</span><span id="valTemp" class="text-white font-bold">0</span></div>
-              <input id="slTemp" type="range" min="-100" max="100" step="1" value="0" data-default="0" class="pro-slider amber-thumb" />
-            </div>
-            <div class="ios-subcard p-2.5 space-y-1.5">
-              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">SOMBRAS/LUZES</span><span id="valShad" class="text-white font-bold">0</span></div>
+              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">SOMBRAS</span><span id="valShad" class="text-white font-bold">0%</span></div>
               <input id="slShad" type="range" min="-100" max="100" step="1" value="0" data-default="0" class="pro-slider" />
             </div>
             <div class="ios-subcard p-2.5 space-y-1.5">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">SATURAÇÃO</span><span id="valSat" class="text-white font-bold">0%</span></div>
+              <input id="slSat" type="range" min="-100" max="100" step="1" value="0" data-default="0" class="pro-slider amber-thumb" />
+            </div>
+            <div class="ios-subcard p-2.5 space-y-1.5">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">TEMPERATURA</span><span id="valTemp" class="text-white font-bold">0%</span></div>
+              <input id="slTemp" type="range" min="-100" max="100" step="1" value="0" data-default="0" class="pro-slider amber-thumb" />
+            </div>
+            <div class="ios-subcard p-2.5 space-y-1.5 col-span-2">
               <div class="flex justify-between text-[10px] tabular"><span class="text-zinc-400">VINHETA</span><span id="valVig" class="text-white font-bold">0%</span></div>
               <input id="slVig" type="range" min="0" max="100" step="1" value="0" data-default="0" class="pro-slider" />
             </div>
@@ -781,9 +788,83 @@
       </section>
 
       <!-- ===================================================== -->
-      <!-- ABA 4: MASTER (LUFS, FADES, LIMITER, PRESETS)         -->
+      <!-- ABA 4: PRESETS & MASTER                               -->
       <!-- ===================================================== -->
       <section id="view-master" class="tab-view space-y-3">
+
+        <!-- 4.0 CENTRAL DE PRESETS INTEGRADA (v3.1) -->
+        <div id="presetsHubCard" class="ios-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#f59e0b] uppercase">Central de Presets v3.1</div>
+              <h2 class="text-sm font-bold text-white">Cenas, Áudio, Cor & Meus Presets</h2>
+            </div>
+            <span class="text-[9px] text-zinc-400">Undo/Redo ativo</span>
+          </div>
+
+          <!-- Sub-abas da Central de Presets -->
+          <div class="ios-segment grid grid-cols-4 text-[10px] font-bold">
+            <button data-phub="cenas" type="button" class="ios-segment-btn py-1.5 active-amber">Cenas</button>
+            <button data-phub="audio" type="button" class="ios-segment-btn py-1.5 text-zinc-400">Áudio</button>
+            <button data-phub="cor" type="button" class="ios-segment-btn py-1.5 text-zinc-400">Cor</button>
+            <button data-phub="meus" type="button" class="ios-segment-btn py-1.5 text-zinc-400">Meus</button>
+          </div>
+
+          <!-- Aviso rápido de Auto-Nivelar LUFS após aplicar preset -->
+          <div id="presetLufsBanner" class="hidden ios-subcard p-2.5 border border-[#10b981]/35 flex items-center justify-between gap-2">
+            <div class="text-[10px] text-zinc-200 leading-tight">
+              Preset aplicado. Calibre o volume final ao áudio atual:
+            </div>
+            <button id="presetQuickLufsBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#10b981] text-[#09090b] font-bold text-[10px] whitespace-nowrap active:scale-95">
+              Auto-Nivelar (-14 LUFS)
+            </button>
+          </div>
+
+          <!-- A) CENAS COMPLETAS -->
+          <div id="phub-cenas" class="phub-panel space-y-2">
+            <div class="text-[10px] text-zinc-400">1 toque aplica cadeia de Áudio + Alvo LUFS + Look de Cor juntos.</div>
+            <div id="scenePresetsGrid" class="grid grid-cols-1 gap-1.5"></div>
+          </div>
+
+          <!-- B) SÓ ÁUDIO -->
+          <div id="phub-audio" class="phub-panel hidden space-y-2">
+            <div class="text-[10px] text-zinc-400">Aplica apenas Áudio + Alvo LUFS, preservando a cor atual do vídeo.</div>
+            <div id="audioPresetsGrid" class="grid grid-cols-1 gap-1.5"></div>
+          </div>
+
+          <!-- C) LOOKS DE COR -->
+          <div id="phub-cor" class="phub-panel hidden space-y-2">
+            <div class="text-[10px] text-zinc-400">Aplica apenas o Color Grading WebGL, mantendo todo o áudio intacto.</div>
+            <div id="hubColorLooksGrid" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <!-- D) MEUS PRESETS + BACKUP JSON -->
+          <div id="phub-meus" class="phub-panel hidden space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-zinc-400 uppercase">Escopo ao Salvar</span>
+              <div class="flex gap-1.5">
+                <button id="exportPresetsJsonBtn" type="button" class="text-[9px] px-2 py-0.5 rounded bg-white/[0.06] text-zinc-300">Export JSON</button>
+                <label class="text-[9px] px-2 py-0.5 rounded bg-white/[0.06] text-zinc-300 cursor-pointer">
+                  Import JSON
+                  <input id="importPresetsJsonInput" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="ios-segment grid grid-cols-3 text-[10px] font-bold">
+              <button data-save-scope="cena" type="button" class="ios-segment-btn py-1 active">Cena Completa</button>
+              <button data-save-scope="audio" type="button" class="ios-segment-btn py-1 text-zinc-400">Só Áudio</button>
+              <button data-save-scope="cor" type="button" class="ios-segment-btn py-1 text-zinc-400">Só Cor</button>
+            </div>
+
+            <div class="flex gap-1.5">
+              <input id="customPresetNameInput" type="text" maxlength="28" placeholder="Nome do seu preset..." class="flex-1 bg-[#09090b] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-[#22d3ee]" />
+              <button id="saveCustomPresetBtn" type="button" class="px-3 py-2 rounded-lg bg-[#22d3ee] text-[#09090b] font-bold text-xs active:scale-95">Salvar</button>
+            </div>
+
+            <div id="customPresetsList" class="space-y-1.5"></div>
+          </div>
+        </div>
 
         <!-- 4.1 MEDIDOR LUFS + AUTO-NIVELAMENTO -->
         <div class="ios-card p-3.5 space-y-3">
@@ -863,30 +944,6 @@
             </div>
           </div>
         </div>
-
-        <!-- 4.4 PRESETS DE FÁBRICA + MEUS PRESETS -->
-        <div class="ios-card p-3.5 space-y-3">
-          <div class="text-[10px] font-bold tracking-widest text-[#f59e0b] uppercase">Presets de Fábrica</div>
-          <div id="factoryPresetsGrid" class="grid grid-cols-2 gap-1.5"></div>
-
-          <div class="pt-2 border-t border-white/[0.08] space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold tracking-widest text-[#22d3ee] uppercase">Meus Presets Salvos</span>
-              <div class="flex gap-1.5">
-                <button id="exportPresetsJsonBtn" type="button" class="text-[9px] px-2 py-0.5 rounded bg-white/[0.06] text-zinc-300">Export JSON</button>
-                <label class="text-[9px] px-2 py-0.5 rounded bg-white/[0.06] text-zinc-300 cursor-pointer">
-                  Import
-                  <input id="importPresetsJsonInput" type="file" accept=".json,application/json" class="hidden" />
-                </label>
-              </div>
-            </div>
-            <div class="flex gap-1.5">
-              <input id="customPresetNameInput" type="text" maxlength="26" placeholder="Nome do seu preset..." class="flex-1 bg-[#09090b] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-[#22d3ee]" />
-              <button id="saveCustomPresetBtn" type="button" class="px-3 py-2 rounded-lg bg-[#22d3ee] text-[#09090b] font-bold text-xs active:scale-95">Salvar</button>
-            </div>
-            <div id="customPresetsList" class="flex flex-wrap gap-1.5"></div>
-          </div>
-        </div>
       </section>
 
       <!-- ===================================================== -->
@@ -933,20 +990,20 @@
           </div>
         </div>
 
-        <!-- App iOS / GitHub Pages Offline (sw.js v3.0) -->
+        <!-- App iOS / GitHub Pages Offline (sw.js v3.1) -->
         <div class="ios-card p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
               <div class="text-[10px] font-bold tracking-widest text-[#f59e0b] uppercase">PWA Offline · GitHub Pages</div>
-              <h2 class="text-sm font-bold text-white">App iPhone & Service Worker v3.0</h2>
+              <h2 class="text-sm font-bold text-white">App iPhone & Service Worker v3.1</h2>
             </div>
             <span id="pwaBadge" class="text-[9px] font-bold px-2 py-0.5 rounded bg-white/10 text-zinc-300">WEB</span>
           </div>
           <p class="text-[11px] text-zinc-400 leading-snug">
-            Para atualizar seu GitHub Pages: substitua o <code class="text-[#22d3ee]">index.html</code> e envie este novo <code class="text-[#22d3ee]">sw.js</code> (cache v3.0) na mesma raiz.
+            Para atualizar seu GitHub Pages: substitua o <code class="text-[#22d3ee]">index.html</code> e envie este novo <code class="text-[#22d3ee]">sw.js</code> (cache v3.1) na mesma raiz.
           </p>
           <button id="downloadSwBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#22d3ee]/15 border border-[#22d3ee]/40 text-[#22d3ee] font-bold text-xs active:scale-95">
-            Baixar sw.js (v3.0 Offline)
+            Baixar sw.js (v3.1 Offline)
           </button>
         </div>
       </section>
@@ -970,7 +1027,7 @@
       </button>
       <button data-tab="master" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-        <span class="text-[10px] font-semibold mt-0.5">Master</span>
+        <span class="text-[10px] font-semibold mt-0.5">Presets</span>
       </button>
       <button data-tab="export" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
@@ -1010,11 +1067,11 @@
       'use strict';
 
       /* =========================================================
-       * 1. CONFIGURAÇÕES, PRESETS DE FÁBRICA E LOOKS DE COR
+       * 1. CONFIGURAÇÕES, PRESETS v3.1 E LOOKS DE COR WEBGL
        * ========================================================= */
       const CFG = {
-        STORAGE_KEY: 'studio_av_v3_state',
-        PRESETS_KEY: 'studio_av_v3_custom_presets',
+        STORAGE_KEY: 'studio_av_v31_state',
+        PRESETS_KEY: 'studio_av_v31_custom_presets',
         MAX_UNDO: 30,
         EQ_FREQS: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
         EQ_LABELS: ['32', '64', '125', '250', '500', '1k', '2k', '4k', '8k', '16k']
@@ -1089,17 +1146,102 @@
       ];
 
       const COLOR_LOOKS = [
-        { id: 'natural', name: 'Natural', exp: 0, con: 0, sat: 0, temp: 0, shad: 0, vig: 0 },
-        { id: 'quente',  name: 'Estúdio Quente', exp: 6, con: 14, sat: 12, temp: 22, shad: 10, vig: 20 },
-        { id: 'cinema',  name: 'Cinema Suave', exp: -4, con: 22, sat: -10, temp: 10, shad: -12, vig: 32 },
-        { id: 'vlog',    name: 'Vlog Limpo', exp: 12, con: 10, sat: 16, temp: 4, shad: 18, vig: 0 },
-        { id: 'vintage', name: 'Filme Vintage', exp: 4, con: 18, sat: -24, temp: 28, shad: 14, vig: 42 },
-        { id: 'pb',      name: 'P&B Nítido', exp: 4, con: 32, sat: -100, temp: 0, shad: -6, vig: 24 }
+        { id: 'neutro',    name: 'Original (Neutro)',     badges: ['0%'],                        exp: 0,  con: 0,  high: 0,   shad: 0,   sat: 0,    temp: 0,   vig: 0  },
+        { id: 'natural',   name: 'Base Natural',          badges: ['+10% Con', '-12% Luz'],      exp: 5,  con: 10, high: -12, shad: 8,   sat: 6,    temp: 2,   vig: 12 },
+        { id: 'cinema',    name: 'Cinematográfico Sutil', badges: ['+18% Con', '+8% Quente'],    exp: 0,  con: 18, high: -18, shad: -8,  sat: 3,    temp: 8,   vig: 20 },
+        { id: 'luz_fria',  name: 'Corrigir Luz Fria',     badges: ['+12% Temp', '+0.08 Exp'],    exp: 8,  con: 10, high: -12, shad: 6,   sat: 5,    temp: 12,  vig: 12 },
+        { id: 'luz_quente',name: 'Corrigir Luz Quente',   badges: ['-10% Temp', '-14% Luz'],     exp: 5,  con: 10, high: -14, shad: 6,   sat: 4,    temp: -10, vig: 12 },
+        { id: 'pb',        name: 'P&B Acústico',          badges: ['Mono', '+22% Con'],          exp: 4,  con: 22, high: -15, shad: -10, sat: -100, temp: 0,   vig: 24 }
+      ];
+
+      const AUDIO_PRESETS = [
+        {
+          id: 'voz_falada', name: 'Voz Falada · Natural', lufs: -14,
+          badges: ['-14 LUFS', 'Gate -38dB', 'De-Ess 6.5k', 'OPTO', 'Room 6%'],
+          patch: {
+            gateOn: true, gateThresh: -38, gateRange: -10, gateAttack: 8, gateRelease: 200,
+            hpfOn: true, hpfFreq: 85, eqOn: true, eq: [0, 0, 0, -1.5, 0, 0, 1.5, 2.0, 1.0, 0],
+            deEsserOn: true, deFreq: 6500, deThresh: -24, deMax: -3.5,
+            body: 10, calor: 8,
+            compOn: true, compModel: 'opto', compThresh: -20, compRatio: 3.0, compAttack: 30, compRelease: 220, compMakeup: 1.5,
+            reverbOn: true, reverbModel: 'room', reverbSend: 6, reverbPreDelay: 12, reverbDecay: 1.1, reverbDamp: 5500,
+            lufsTarget: -14
+          }
+        },
+        {
+          id: 'voz_acustico', name: 'Voz + Acústico · Natural', lufs: -14,
+          badges: ['-14 LUFS', 'Gate -46dB', 'De-Ess 6.8k', 'Calor 15%', 'Plate 14%'],
+          patch: {
+            gateOn: true, gateThresh: -46, gateRange: -5, gateAttack: 12, gateRelease: 380,
+            hpfOn: true, hpfFreq: 65, eqOn: true, eq: [0, 0, 1.5, 0, 0, 0, 0.5, 1.5, 1.5, 1.0],
+            deEsserOn: true, deFreq: 6800, deThresh: -22, deMax: -3.0,
+            body: 15, calor: 15,
+            compOn: true, compModel: 'opto', compThresh: -19, compRatio: 2.5, compAttack: 35, compRelease: 250, compMakeup: 1.0,
+            reverbOn: true, reverbModel: 'plate', reverbSend: 14, reverbPreDelay: 18, reverbDecay: 1.8, reverbDamp: 7200,
+            lufsTarget: -14
+          }
+        },
+        {
+          id: 'intimista', name: 'Performance Intimista', lufs: -16,
+          badges: ['-16 LUFS', 'Gate -48dB', 'Calor 20%', 'OPTO Leve', 'Hall 18%'],
+          patch: {
+            gateOn: true, gateThresh: -48, gateRange: -4, gateAttack: 15, gateRelease: 420,
+            hpfOn: true, hpfFreq: 60, eqOn: true, eq: [0, 0, 1.5, 0.5, 0, 0, 0, 0.5, 1.0, 0.5],
+            deEsserOn: true, deFreq: 7000, deThresh: -20, deMax: -2.5,
+            body: 18, calor: 20,
+            compOn: true, compModel: 'opto', compThresh: -17, compRatio: 2.0, compAttack: 42, compRelease: 280, compMakeup: 0.5,
+            reverbOn: true, reverbModel: 'hall', reverbSend: 18, reverbPreDelay: 28, reverbDecay: 2.4, reverbDamp: 4600,
+            lufsTarget: -16
+          }
+        },
+        {
+          id: 'musical_cheio', name: 'Musical Cheio · Presença', lufs: -11,
+          badges: ['-11 LUFS', 'Gate -44dB', 'FET Firme', 'Corpo 15%', 'Room 12%'],
+          patch: {
+            gateOn: true, gateThresh: -44, gateRange: -6, gateAttack: 10, gateRelease: 300,
+            hpfOn: true, hpfFreq: 75, eqOn: true, eq: [0, 0.5, 1.5, -1.0, 0, 0, 1.5, 2.0, 2.0, 1.5],
+            deEsserOn: true, deFreq: 6500, deThresh: -25, deMax: -4.5,
+            body: 15, calor: 15,
+            compOn: true, compModel: 'fet', compThresh: -22, compRatio: 5.5, compAttack: 4, compRelease: 85, compMakeup: 2.5,
+            reverbOn: true, reverbModel: 'room', reverbSend: 12, reverbPreDelay: 14, reverbDecay: 1.3, reverbDamp: 5600,
+            lufsTarget: -11
+          }
+        },
+        {
+          id: 'sala_ruido', name: 'Sala com Ruído · Controle', lufs: -14,
+          badges: ['-14 LUFS', 'Gate -35dB', 'HPF 100Hz', 'VCA', 'Seco 0%'],
+          patch: {
+            gateOn: true, gateThresh: -35, gateRange: -12, gateAttack: 6, gateRelease: 180,
+            hpfOn: true, hpfFreq: 100, eqOn: true, eq: [-2, -1, 0, -2.5, -0.5, 0, 1.5, 2.0, 1.0, 0],
+            deEsserOn: true, deFreq: 6500, deThresh: -24, deMax: -4.0,
+            body: 5, calor: 0,
+            compOn: true, compModel: 'vca', compThresh: -21, compRatio: 4.0, compAttack: 12, compRelease: 150, compMakeup: 1.5,
+            reverbOn: false, reverbSend: 0,
+            lufsTarget: -14
+          }
+        },
+        {
+          id: 'audio_neutro', name: 'Áudio Neutro (Flat)', lufs: -14,
+          badges: ['Bypass DSP', 'EQ 0 dB'],
+          patch: {
+            gateOn: false, deEsserOn: false, hpfOn: false, eqOn: true, eq: [0,0,0,0,0,0,0,0,0,0],
+            body: 0, calor: 0, compOn: false, reverbOn: false, reverbSend: 0, masterDb: 0, lufsTarget: -14
+          }
+        }
+      ];
+
+      const SCENE_PRESETS = [
+        { id: 'sc_voz_falada',    name: 'Voz Falada · Natural',     audioId: 'voz_falada',    lookId: 'natural', badges: ['-14 LUFS', 'Voz Limpa', 'Base Natural'] },
+        { id: 'sc_voz_acustico',  name: 'Voz + Acústico · Natural', audioId: 'voz_acustico',  lookId: 'natural', badges: ['-14 LUFS', 'Plate 14%', 'Base Natural'] },
+        { id: 'sc_intimista',     name: 'Performance Intimista',    audioId: 'intimista',     lookId: 'cinema',  badges: ['-16 LUFS', 'Hall 18%', 'Cinema Sutil'] },
+        { id: 'sc_musical_cheio', name: 'Musical Cheio · Presença', audioId: 'musical_cheio', lookId: 'cinema',  badges: ['-11 LUFS', 'FET Firme', 'Cinema Sutil'] },
+        { id: 'sc_sala_ruido',    name: 'Sala com Ruído · Controle',audioId: 'sala_ruido',    lookId: 'natural', badges: ['-14 LUFS', 'Gate -35dB', 'Base Natural'] },
+        { id: 'sc_zerar_tudo',    name: 'Zerar Tudo (Neutro)',      audioId: 'audio_neutro',  lookId: 'neutro',  badges: ['Áudio Flat', 'Cor Original'] }
       ];
 
       const defaultState = () => ({
         abProcessed: true,
-        activePresetId: 'voz_violao',
+        activePresetId: 'sc_voz_acustico',
         // Gate
         gateOn: false, gateThresh: -42, gateRange: -18, gateAttack: 8, gateRelease: 160,
         // De-Esser
@@ -1118,9 +1260,10 @@
         // Video Trim, Framing, Safe Zones, Color
         trimIn: 0, trimOut: 0, loopTrim: true,
         aspect: 'original', zoom: 1.0, panX: 0, panY: 0, safeZone: 'off',
-        colorLook: 'natural', colorBypass: false,
-        exp: 0, con: 0, sat: 0, temp: 0, shad: 0, vig: 0,
-        exportRes: 1080
+        colorLook: 'neutro', colorBypass: false,
+        exp: 0, con: 0, high: 0, shad: 0, sat: 0, temp: 0, vig: 0,
+        exportRes: 1080,
+        customSaveScope: 'cena'
       });
 
       /* =========================================================
@@ -1175,7 +1318,7 @@
           return c.toDataURL('image/png');
         },
         downloadSw() {
-          const code = `const CACHE = 'studio-av-v3.0';
+          const code = `const CACHE = 'studio-av-v3.1';
 const ASSETS = ['./', './index.html'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -1247,13 +1390,17 @@ self.addEventListener('fetch', (e) => {
           this.notify();
           return true;
         },
-        saveCustomPreset(name) {
+        saveCustomPreset(name, scope = 'cena') {
           const clean = name.trim();
           if (!clean) return false;
-          const copy = JSON.parse(JSON.stringify(this.state));
-          delete copy.trimIn; delete copy.trimOut; delete copy.abProcessed;
+          const s = this.state;
+          const audioKeys = ['gateOn','gateThresh','gateRange','gateAttack','gateRelease','deEsserOn','deFreq','deThresh','deMax','hpfOn','hpfFreq','eqOn','eq','body','calor','compOn','compModel','compThresh','compRatio','compAttack','compRelease','compMakeup','reverbOn','reverbModel','reverbSend','reverbPreDelay','reverbDecay','reverbDamp','fadeInMs','fadeOutMs','fadeCurve','masterDb','limiterOn','lufsTarget'];
+          const colorKeys = ['colorLook','exp','con','high','shad','sat','temp','vig'];
+          const keys = scope === 'audio' ? audioKeys : (scope === 'cor' ? colorKeys : [...audioKeys, ...colorKeys]);
+          const patch = {};
+          keys.forEach((k) => { patch[k] = Array.isArray(s[k]) ? [...s[k]] : s[k]; });
           const id = 'usr_' + Date.now();
-          this.customPresets.push({ id, name: clean, patch: copy });
+          this.customPresets.push({ id, name: clean, scope, patch });
           localStorage.setItem(CFG.PRESETS_KEY, JSON.stringify(this.customPresets));
           this.state.activePresetId = id;
           this.notify();
@@ -1758,7 +1905,7 @@ self.addEventListener('fetch', (e) => {
               uniform sampler2D u_tex;
               uniform vec2 u_scale;
               uniform vec2 u_offset;
-              uniform float u_exp, u_con, u_sat, u_temp, u_shad, u_vig, u_bypass;
+              uniform float u_exp, u_con, u_high, u_shad, u_sat, u_temp, u_vig, u_bypass;
               void main(){
                 vec2 uv = (v_uv - 0.5) / u_scale + 0.5 - u_offset;
                 if(uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0){
@@ -1768,9 +1915,10 @@ self.addEventListener('fetch', (e) => {
                 if(u_bypass < 0.5){
                   // Exposição
                   col *= pow(2.0, u_exp * 1.2);
-                  // Sombras / Luzes
+                  // Luzes (Highlights) & Sombras (Shadows) independentes
                   float lum = dot(col, vec3(0.299,0.587,0.114));
-                  col += u_shad * 0.25 * (1.0 - lum) * (1.0 - lum);
+                  col += u_high * 0.30 * lum * lum;
+                  col += u_shad * 0.28 * (1.0 - lum) * (1.0 - lum);
                   // Contraste
                   col = (col - 0.5) * (1.0 + u_con * 0.85) + 0.5;
                   // Temperatura
@@ -1816,7 +1964,7 @@ self.addEventListener('fetch', (e) => {
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
             this.u = {};
-            ['u_scale','u_offset','u_exp','u_con','u_sat','u_temp','u_shad','u_vig','u_bypass'].forEach((k) => {
+            ['u_scale','u_offset','u_exp','u_con','u_high','u_shad','u_sat','u_temp','u_vig','u_bypass'].forEach((k) => {
               this.u[k] = gl.getUniformLocation(prog, k);
             });
             this.gl = gl;
@@ -1852,9 +2000,10 @@ self.addEventListener('fetch', (e) => {
             gl.uniform2f(this.u.u_offset, ox, oy);
             gl.uniform1f(this.u.u_exp, s.exp / 100);
             gl.uniform1f(this.u.u_con, s.con / 100);
+            gl.uniform1f(this.u.u_high, s.high / 100);
+            gl.uniform1f(this.u.u_shad, s.shad / 100);
             gl.uniform1f(this.u.u_sat, s.sat / 100);
             gl.uniform1f(this.u.u_temp, s.temp / 100);
-            gl.uniform1f(this.u.u_shad, s.shad / 100);
             gl.uniform1f(this.u.u_vig, s.vig / 100);
             gl.uniform1f(this.u.u_bypass, s.colorBypass ? 1.0 : 0.0);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -2160,83 +2309,114 @@ self.addEventListener('fetch', (e) => {
         Store.notify();
         drawWaveform();
         updateIntegratedLufs();
+        showToast('Demo carregado!');
         startPlayback(0.4);
-        showToast('Demo Áudio + Vídeo carregado!');
       }
 
+      // Renderiza a waveform interativa em alta resolução com regiões e alças de Trim
+      function drawWaveform() {
+        const c = $('waveformCanvas');
+        if (!c) return;
+        const rect = c.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        if (c.width !== Math.round(rect.width * dpr) || c.height !== Math.round(rect.height * dpr)) {
+          c.width = Math.round(rect.width * dpr);
+          c.height = Math.round(rect.height * dpr);
+        }
+        const ctx = c.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const W = rect.width, H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        if (!loadedBuffer || !waveformPeaks) {
+          ctx.restore();
+          return;
+        }
+
+        const dur = loadedBuffer.duration || 1;
+        const s = Store.state;
+        const tIn = Math.max(0, s.trimIn);
+        const tOut = s.trimOut > tIn ? Math.min(dur, s.trimOut) : dur;
+        const xIn = (tIn / dur) * W;
+        const xOut = (tOut / dur) * W;
+        const xPlay = (Math.max(0, Math.min(dur, playheadSec)) / dur) * W;
+
+        const n = waveformPeaks.length;
+        const barW = W / n;
+        for (let i = 0; i < n; i++) {
+          const x = i * barW;
+          const h = Math.max(2, waveformPeaks[i] * (H * 0.84));
+          const inTrim = x + barW >= xIn && x <= xOut;
+          ctx.fillStyle = inTrim ? (x <= xPlay ? '#22d3ee' : 'rgba(255,255,255,0.34)') : 'rgba(255,255,255,0.10)';
+          ctx.fillRect(x + 0.5, (H - h) / 2, Math.max(1, barW - 1), h);
+        }
+
+        // Regiões fora do corte (Trim)
+        ctx.fillStyle = 'rgba(0,0,0,0.52)';
+        if (xIn > 0) ctx.fillRect(0, 0, xIn, H);
+        if (xOut < W) ctx.fillRect(xOut, 0, W - xOut, H);
+
+        // Alça Trim IN (ciano) e Trim OUT (âmbar)
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillRect(Math.max(0, xIn - 1.5), 0, 3, H);
+        ctx.fillRect(Math.max(0, xIn - 1.5), 0, 9, 7);
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(Math.min(W - 3, xOut - 1.5), 0, 3, H);
+        ctx.fillRect(Math.max(0, xOut - 7.5), H - 7, 9, 7);
+
+        // Agulha de reprodução
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.max(0, Math.min(W - 2, xPlay - 1)), 0, 2, H);
+
+        ctx.restore();
+      }
+
+      // Medição offline rápida do LUFS Integrado (ITU-R BS.1770-4) e True Peak do trecho Trim
+      let lufsReqId = 0;
       async function updateIntegratedLufs() {
         if (!loadedBuffer) return;
+        const reqId = ++lufsReqId;
         try {
           const rendered = await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, Store.state);
+          if (reqId !== lufsReqId) return;
           const { lufs, peakDb } = await DSPFactory.measureLufs(rendered);
+          if (reqId !== lufsReqId) return;
           $('valLufsInt').textContent = lufs <= -65 ? '--.- LUFS' : `${lufs.toFixed(1)} LUFS`;
           $('valTruePeak').textContent = peakDb <= -60 ? 'Peak: -∞' : `Peak: ${peakDb.toFixed(1)} dB`;
         } catch (e) {}
       }
 
-      /* ---------------------------------------------------------
-       * Waveform + Alças de Trim Arrastáveis
-       * --------------------------------------------------------- */
-      function drawWaveform() {
-        const c = $('waveformCanvas'), rect = c.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const dpr = window.devicePixelRatio || 1;
-        c.width = Math.round(rect.width * dpr); c.height = Math.round(rect.height * dpr);
-        const ctx = c.getContext('2d');
-        ctx.scale(dpr, dpr);
-        const W = rect.width, H = rect.height;
-        ctx.clearRect(0, 0, W, H);
-
-        const dur = loadedBuffer ? loadedBuffer.duration : 0;
-        const s = Store.state;
-        const xIn = dur ? (s.trimIn / dur) * W : 0;
-        const xOut = dur ? ((s.trimOut || dur) / dur) * W : W;
-
-        if (waveformPeaks) {
-          const bw = W / waveformPeaks.length;
-          for (let i = 0; i < waveformPeaks.length; i++) {
-            const x = i * bw;
-            const h = Math.max(3, waveformPeaks[i] * H * 0.86);
-            const inTrim = x >= xIn && x <= xOut;
-            ctx.fillStyle = inTrim ? '#22d3ee' : 'rgba(255,255,255,0.16)';
-            ctx.fillRect(x, (H - h) / 2, Math.max(1.5, bw - 1.2), h);
+      // Reset por duplo clique (desktop) ou duplo toque (iOS/touch)
+      function bindDoubleTapReset(el, onReset) {
+        if (!el) return;
+        el.addEventListener('dblclick', (e) => { e.preventDefault(); onReset(); });
+        let lastTap = 0;
+        el.addEventListener('pointerup', () => {
+          const now = Date.now();
+          if (now - lastTap < 300) {
+            lastTap = 0;
+            onReset();
+          } else {
+            lastTap = now;
           }
-        }
-
-        if (dur) {
-          // Máscaras escuras fora do Trim
-          ctx.fillStyle = 'rgba(0,0,0,0.58)';
-          ctx.fillRect(0, 0, xIn, H);
-          ctx.fillRect(xOut, 0, W - xOut, H);
-
-          // Alça Trim In (Ciano)
-          ctx.fillStyle = '#22d3ee';
-          ctx.fillRect(xIn, 0, 3, H);
-          ctx.fillRect(xIn, 0, 10, 8);
-
-          // Alça Trim Out (Âmbar)
-          ctx.fillStyle = '#f59e0b';
-          ctx.fillRect(xOut - 3, 0, 3, H);
-          ctx.fillRect(xOut - 10, 0, 10, 8);
-
-          // Playhead
-          const px = (playheadSec / dur) * W;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(px - 1, 0, 2, H);
-        }
+        });
       }
 
-      /* ---------------------------------------------------------
-       * Construção de Elementos Dinâmicos
-       * --------------------------------------------------------- */
-      function bindDoubleTapReset(el, fn) {
-        let last = 0;
-        el.addEventListener('touchend', (e) => {
-          const now = Date.now();
-          if (now - last < 280) { e.preventDefault(); fn(); }
-          last = now;
-        });
-        el.addEventListener('dblclick', (e) => { e.preventDefault(); fn(); });
+      function applyColorLook(look) {
+        Store.state.colorLook = look.id;
+        Store.state.exp = look.exp; Store.state.con = look.con;
+        Store.state.high = look.high; Store.state.shad = look.shad;
+        Store.state.sat = look.sat; Store.state.temp = look.temp;
+        Store.state.vig = look.vig; Store.state.colorBypass = false;
+      }
+
+      function showLufsQuickBanner() {
+        if (!loadedBuffer) return;
+        $('presetQuickLufsBtn').textContent = `Auto-Nivelar (${Store.state.lufsTarget} LUFS)`;
+        $('presetLufsBanner').classList.remove('hidden');
       }
 
       function buildDynamicUI() {
@@ -2256,62 +2436,107 @@ self.addEventListener('fetch', (e) => {
           bindDoubleTapReset(sl, () => { Store.pushSnapshot(); Store.state.eq[i] = 0; Store.notify(); showToast(`${CFG.EQ_LABELS[i]} Hz zerado`); });
         });
 
-        // Factory Presets
-        const fg = $('factoryPresetsGrid');
-        fg.innerHTML = '';
-        FACTORY_PRESETS.forEach((p) => {
+        // A) Cenas Completas (Áudio + LUFS + Cor)
+        const sg = $('scenePresetsGrid');
+        sg.innerHTML = '';
+        SCENE_PRESETS.forEach((sc) => {
           const b = document.createElement('button');
-          b.type = 'button'; b.dataset.presetId = p.id;
-          b.className = 'pro-chip rounded-xl p-2 text-left active:scale-95';
-          b.innerHTML = `<div class="text-[11px] font-bold leading-tight">${p.name}</div><div class="text-[9px] text-zinc-400 mt-0.5">${p.desc}</div>`;
+          b.type = 'button'; b.dataset.presetId = sc.id;
+          b.className = 'pro-chip rounded-xl p-2.5 text-left active:scale-[0.98]';
+          b.innerHTML = `<div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white">${sc.name}</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#f59e0b]/15 text-[#f59e0b] font-bold">CENA</span>
+            </div>
+            <div class="flex flex-wrap gap-1 mt-1.5">${sc.badges.map((bg) => `<span class="text-[9px] px-1.5 py-0.5 rounded bg-white/[0.06] text-zinc-300 font-mono">${bg}</span>`).join('')}</div>`;
           b.onclick = () => {
             Store.pushSnapshot();
-            Object.assign(Store.state, JSON.parse(JSON.stringify(p.patch)));
-            Store.state.activePresetId = p.id;
+            const ap = AUDIO_PRESETS.find((x) => x.id === sc.audioId);
+            const lk = COLOR_LOOKS.find((x) => x.id === sc.lookId);
+            if (ap) Object.assign(Store.state, JSON.parse(JSON.stringify(ap.patch)));
+            if (lk) applyColorLook(lk);
+            Store.state.activePresetId = sc.id;
             Store.notify();
             if (isPlaying) startPlayback(playheadSec);
-            showToast(`Preset: ${p.name}`);
+            if (sc.id !== 'sc_zerar_tudo') showLufsQuickBanner();
+            showToast(`Cena: ${sc.name}`);
           };
-          fg.appendChild(b);
+          sg.appendChild(b);
         });
 
-        // Color Looks
-        const cl = $('colorLooksGrid');
-        cl.innerHTML = '';
-        COLOR_LOOKS.forEach((l) => {
+        // B) Presets Só de Áudio
+        const ag = $('audioPresetsGrid');
+        ag.innerHTML = '';
+        AUDIO_PRESETS.forEach((ap) => {
           const b = document.createElement('button');
-          b.type = 'button'; b.dataset.lookId = l.id;
-          b.className = 'pro-chip rounded-lg py-1.5 px-2 text-[10px] font-bold text-zinc-200 active:scale-95';
-          b.textContent = l.name;
+          b.type = 'button'; b.dataset.presetId = ap.id;
+          b.className = 'pro-chip rounded-xl p-2.5 text-left active:scale-[0.98]';
+          b.innerHTML = `<div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white">${ap.name}</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#22d3ee]/15 text-[#22d3ee] font-bold">ÁUDIO</span>
+            </div>
+            <div class="flex flex-wrap gap-1 mt-1.5">${ap.badges.map((bg) => `<span class="text-[9px] px-1.5 py-0.5 rounded bg-white/[0.06] text-zinc-300 font-mono">${bg}</span>`).join('')}</div>`;
           b.onclick = () => {
             Store.pushSnapshot();
-            Store.state.colorLook = l.id;
-            Store.state.exp = l.exp; Store.state.con = l.con; Store.state.sat = l.sat;
-            Store.state.temp = l.temp; Store.state.shad = l.shad; Store.state.vig = l.vig;
-            Store.state.colorBypass = false;
+            Object.assign(Store.state, JSON.parse(JSON.stringify(ap.patch)));
+            Store.state.activePresetId = ap.id;
             Store.notify();
+            if (isPlaying) startPlayback(playheadSec);
+            if (ap.id !== 'audio_neutro') showLufsQuickBanner();
+            showToast(`Áudio: ${ap.name}`);
           };
-          cl.appendChild(b);
+          ag.appendChild(b);
         });
+
+        // C) Looks de Cor WebGL (na aba Vídeo e na Central de Presets)
+        const renderLooksInto = (container) => {
+          container.innerHTML = '';
+          COLOR_LOOKS.forEach((l) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.dataset.lookId = l.id;
+            b.className = 'pro-chip rounded-xl p-2 text-left active:scale-95';
+            b.innerHTML = `<div class="text-[10px] font-bold text-zinc-100 leading-tight">${l.name}</div>
+              <div class="text-[8px] text-zinc-400 font-mono mt-0.5">${l.badges.join(' · ')}</div>`;
+            b.onclick = () => {
+              Store.pushSnapshot();
+              applyColorLook(l);
+              Store.notify();
+              showToast(`Cor: ${l.name}`);
+            };
+            container.appendChild(b);
+          });
+        };
+        renderLooksInto($('colorLooksGrid'));
+        renderLooksInto($('hubColorLooksGrid'));
       }
 
       function renderCustomPresets() {
         const list = $('customPresetsList');
         list.innerHTML = '';
+        if (!Store.customPresets.length) {
+          list.innerHTML = '<div class="text-[11px] text-zinc-500 text-center py-2">Nenhum preset pessoal salvo ainda.</div>';
+          return;
+        }
+        const scopeLabel = { cena: 'CENA', audio: 'ÁUDIO', cor: 'COR' };
         Store.customPresets.forEach((p) => {
-          const pill = document.createElement('div');
-          pill.className = `pro-chip rounded-lg px-2.5 py-1 flex items-center gap-2 text-[11px] font-semibold ${Store.state.activePresetId === p.id ? 'active' : 'text-zinc-200'}`;
-          pill.innerHTML = `<button type="button" class="ld">${p.name}</button><button type="button" class="dl text-zinc-500 hover:text-rose-400">×</button>`;
-          pill.querySelector('.ld').onclick = () => {
+          const sc = p.scope || 'cena';
+          const row = document.createElement('div');
+          row.className = `pro-chip rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-semibold ${Store.state.activePresetId === p.id ? 'active' : 'text-zinc-200'}`;
+          row.innerHTML = `<button type="button" class="ld flex-1 text-left flex items-center gap-2 min-w-0">
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-[#22d3ee] font-mono flex-shrink-0">${scopeLabel[sc] || 'CENA'}</span>
+              <span class="truncate">${p.name}</span>
+            </button>
+            <button type="button" class="dl text-zinc-500 hover:text-rose-400 px-1 text-base leading-none">×</button>`;
+          row.querySelector('.ld').onclick = () => {
             Store.pushSnapshot();
             Object.assign(Store.state, JSON.parse(JSON.stringify(p.patch)));
             Store.state.activePresetId = p.id;
             Store.notify();
-            if (isPlaying) startPlayback(playheadSec);
+            if (isPlaying && sc !== 'cor') startPlayback(playheadSec);
+            if (sc !== 'cor') showLufsQuickBanner();
             showToast(`Carregado: ${p.name}`);
           };
-          pill.querySelector('.dl').onclick = () => { Store.deleteCustomPreset(p.id); showToast('Preset removido'); };
-          list.appendChild(pill);
+          row.querySelector('.dl').onclick = () => { Store.deleteCustomPreset(p.id); showToast('Preset removido'); };
+          list.appendChild(row);
         });
       }
 
@@ -2410,13 +2635,14 @@ self.addEventListener('fetch', (e) => {
 
         // Color
         $('toggleColorAbBtn').textContent = s.colorBypass ? 'Cor: Original' : 'Cor: Tratada';
-        $('slExp').value = s.exp; $('valExp').textContent = s.exp;
-        $('slCon').value = s.con; $('valCon').textContent = s.con;
-        $('slSat').value = s.sat; $('valSat').textContent = s.sat;
-        $('slTemp').value = s.temp; $('valTemp').textContent = s.temp;
-        $('slShad').value = s.shad; $('valShad').textContent = s.shad;
+        $('slExp').value = s.exp; $('valExp').textContent = `${s.exp > 0 ? '+' : ''}${(s.exp / 100).toFixed(2)}`;
+        $('slCon').value = s.con; $('valCon').textContent = `${s.con > 0 ? '+' : ''}${s.con}%`;
+        $('slHigh').value = s.high; $('valHigh').textContent = `${s.high > 0 ? '+' : ''}${s.high}%`;
+        $('slShad').value = s.shad; $('valShad').textContent = `${s.shad > 0 ? '+' : ''}${s.shad}%`;
+        $('slSat').value = s.sat; $('valSat').textContent = `${s.sat > 0 ? '+' : ''}${s.sat}%`;
+        $('slTemp').value = s.temp; $('valTemp').textContent = `${s.temp > 0 ? '+' : ''}${s.temp}%`;
         $('slVig').value = s.vig; $('valVig').textContent = `${s.vig}%`;
-        $('colorLooksGrid').querySelectorAll('[data-look-id]').forEach((b) => {
+        document.querySelectorAll('[data-look-id]').forEach((b) => {
           b.classList.toggle('active-amber', b.dataset.lookId === s.colorLook);
         });
 
@@ -2439,8 +2665,12 @@ self.addEventListener('fetch', (e) => {
           const act = Number(b.dataset.expRes) === s.exportRes;
           b.classList.toggle('active', act); b.classList.toggle('text-zinc-400', !act);
         });
-        $('factoryPresetsGrid').querySelectorAll('[data-preset-id]').forEach((b) => {
+        document.querySelectorAll('[data-preset-id]').forEach((b) => {
           b.classList.toggle('active-amber', b.dataset.presetId === s.activePresetId);
+        });
+        document.querySelectorAll('[data-save-scope]').forEach((b) => {
+          const act = b.dataset.saveScope === s.customSaveScope;
+          b.classList.toggle('active', act); b.classList.toggle('text-zinc-400', !act);
         });
         renderCustomPresets();
 
@@ -2631,6 +2861,10 @@ self.addEventListener('fetch', (e) => {
         });
 
         // Header
+        $('quickPresetsBtn').onclick = () => {
+          document.querySelector('[data-tab="master"]').click();
+          $('presetsHubCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
         $('undoBtn').onclick = () => { if (Store.undo()) showToast('Desfeito'); };
         $('redoBtn').onclick = () => { if (Store.redo()) showToast('Refeito'); };
         $('abBtn').onclick = () => { Store.state.abProcessed = !Store.state.abProcessed; Store.notify(); };
@@ -2739,19 +2973,49 @@ self.addEventListener('fetch', (e) => {
         document.querySelectorAll('[data-aspect]').forEach((b) => { b.onclick = () => { Store.pushSnapshot(); Store.state.aspect = b.dataset.aspect; Store.notify(); }; });
         document.querySelectorAll('[data-sz]').forEach((b) => { b.onclick = () => { Store.state.safeZone = b.dataset.sz; Store.notify(); }; });
         $('centerFrameBtn').onclick = () => { Store.pushSnapshot(); Store.state.zoom = 1; Store.state.panX = 0; Store.state.panY = 0; Store.notify(); showToast('Enquadramento centralizado'); };
-        $('resetColorBtn').onclick = () => { Store.pushSnapshot(); Store.state.colorLook = 'natural'; Store.state.exp = 0; Store.state.con = 0; Store.state.sat = 0; Store.state.temp = 0; Store.state.shad = 0; Store.state.vig = 0; Store.notify(); showToast('Cor zerada'); };
+        $('resetColorBtn').onclick = () => { Store.pushSnapshot(); applyColorLook(COLOR_LOOKS[0]); Store.notify(); showToast('Cor zerada'); };
 
-        // Helper Sliders (com Undo + Double Tap Reset)
-        const bindSl = (id, key, isFloat = false, restartOnRelease = false) => {
+        // Sub-abas da Central de Presets
+        document.querySelectorAll('[data-phub]').forEach((b) => {
+          b.onclick = () => {
+            const target = b.dataset.phub;
+            document.querySelectorAll('[data-phub]').forEach((btn) => {
+              const act = btn === b;
+              btn.classList.toggle('active-amber', act);
+              btn.classList.toggle('text-zinc-400', !act);
+            });
+            document.querySelectorAll('.phub-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `phub-${target}`));
+          };
+        });
+        document.querySelectorAll('[data-save-scope]').forEach((b) => {
+          b.onclick = () => { Store.state.customSaveScope = b.dataset.saveScope; Store.notify(); };
+        });
+        $('presetQuickLufsBtn').onclick = () => {
+          $('presetLufsBanner').classList.add('hidden');
+          $('btnAutoLufs').click();
+        };
+
+        // Helper para vincular sliders ao Store com Undo, reset em duplo toque e reinício opcional de curvas DSP
+        const colorKeys = new Set(['exp', 'con', 'high', 'shad', 'sat', 'temp', 'vig']);
+        const bindSl = (id, key, isFloat = false, restart = false) => {
           const el = $(id);
+          if (!el) return;
           el.addEventListener('pointerdown', () => Store.pushSnapshot());
-          el.addEventListener('input', () => { Store.state[key] = isFloat ? parseFloat(el.value) : parseInt(el.value, 10); Store.notify(); });
-          if (restartOnRelease) el.addEventListener('change', () => { if (isPlaying) startPlayback(playheadSec); });
-          bindDoubleTapReset(el, () => {
-            Store.pushSnapshot();
-            Store.state[key] = isFloat ? parseFloat(el.dataset.default) : parseInt(el.dataset.default, 10);
+          el.addEventListener('input', () => {
+            Store.state[key] = isFloat ? parseFloat(el.value) : parseInt(el.value, 10);
+            if (colorKeys.has(key)) Store.state.colorLook = 'custom';
             Store.notify();
-            if (restartOnRelease && isPlaying) startPlayback(playheadSec);
+          });
+          if (restart) {
+            el.addEventListener('change', () => { if (isPlaying) startPlayback(playheadSec); });
+          }
+          bindDoubleTapReset(el, () => {
+            const def = el.dataset.default;
+            if (def === undefined) return;
+            Store.pushSnapshot();
+            Store.state[key] = isFloat ? parseFloat(def) : parseInt(def, 10);
+            Store.notify();
+            if (restart && isPlaying) startPlayback(playheadSec);
             showToast('Valor restaurado');
           });
         };
@@ -2778,8 +3042,8 @@ self.addEventListener('fetch', (e) => {
         bindSl('slZoom', 'zoom', true);
         bindSl('slPanX', 'panX');
         bindSl('slPanY', 'panY');
-        bindSl('slExp', 'exp'); bindSl('slCon', 'con'); bindSl('slSat', 'sat');
-        bindSl('slTemp', 'temp'); bindSl('slShad', 'shad'); bindSl('slVig', 'vig');
+        bindSl('slExp', 'exp'); bindSl('slCon', 'con'); bindSl('slHigh', 'high');
+        bindSl('slShad', 'shad'); bindSl('slSat', 'sat'); bindSl('slTemp', 'temp'); bindSl('slVig', 'vig');
         bindSl('slFadeIn', 'fadeInMs', false, true);
         bindSl('slFadeOut', 'fadeOutMs', false, true);
         bindSl('slMasterDb', 'masterDb', true);
@@ -2846,7 +3110,7 @@ self.addEventListener('fetch', (e) => {
         // Custom Presets + JSON Backup
         $('saveCustomPresetBtn').onclick = () => {
           const inp = $('customPresetNameInput');
-          if (Store.saveCustomPreset(inp.value)) { inp.value = ''; showToast('Preset salvo!'); }
+          if (Store.saveCustomPreset(inp.value, Store.state.customSaveScope)) { inp.value = ''; showToast('Preset salvo!'); }
           else showToast('Digite um nome.');
         };
         $('exportPresetsJsonBtn').onclick = () => {
@@ -2860,7 +3124,8 @@ self.addEventListener('fetch', (e) => {
             if (Array.isArray(arr)) {
               Store.customPresets = [...Store.customPresets, ...arr];
               localStorage.setItem(CFG.PRESETS_KEY, JSON.stringify(Store.customPresets));
-              renderCustomPresets(); showToast('Presets importados!');
+              renderCustomPresets();
+              showToast('Presets importados!');
             }
           } catch (err) { showToast('JSON inválido'); }
         });
@@ -2936,7 +3201,8 @@ self.addEventListener('fetch', (e) => {
               hiddenVideo.currentTime = tIn;
               await new Promise((r) => setTimeout(r, 120));
               await hiddenVideo.play().catch(() => {});
-            }
+        $('downloadSwBtn').onclick = () => { PWAManager.downloadSw(); showToast('sw.js v3.1 baixado!'); };
+      }
 
             $('expModalStatus').textContent = 'Gravando vídeo (tempo real)...';
             const t0 = performance.now();
