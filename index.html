@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Studio Audio</title>
+
+  <!-- Metatags Nativas iOS / PWA Standalone -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Studio Audio" />
+  <meta name="theme-color" content="#0A0B0F" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Ícone e Manifest injetados dinamicamente no carregamento -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- LameJS (carregado sob demanda/assíncrono para MP3) -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', '"SF Mono"', 'SFMono-Regular', 'Menlo', 'Monaco', 'monospace']
+          },
+          colors: {
+            pro: {
+              bg: '#0A0B0F',
+              surface: '#12141C',
+              elevated: '#181B26',
+              border: 'rgba(255,255,255,0.08)',
+              amber: '#F59E0B',
+              cyan: '#38BDF8',
+              green: '#22C55E',
+              red: '#EF4444'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input[type="text"] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: #0A0B0F;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Superfícies Frosted Glass estilo iOS */
+    .ios-glass {
+      background: rgba(14, 16, 23, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+
+    .ios-card {
+      background: rgba(20, 23, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+    }
+
+    .ios-subcard {
+      background: rgba(11, 13, 19, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+    }
+
+    /* Safe Areas */
+    .safe-top {
+      padding-top: max(var(--sat), 10px);
+    }
+    .safe-bottom {
+      padding-bottom: max(var(--sab), 8px);
+    }
+
+    /* Scroll interno suave apenas no conteúdo das abas */
+    .scroll-area {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Sliders horizontais táteis */
+    input[type="range"].pro-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].pro-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #38BDF8;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"].pro-slider.amber-thumb::-webkit-slider-thumb {
+      border-color: #F59E0B;
+    }
+    input[type="range"].pro-slider:active::-webkit-slider-thumb {
+      transform: scale(1.14);
+    }
+
+    /* Faders verticais EQ 10 Bandas */
+    .eq-fader-slot {
+      position: relative;
+      height: 152px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="range"].eq-v-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 142px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      transform: rotate(-90deg);
+      outline: none;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    input[type="range"].eq-v-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #38BDF8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Segmented Control estilo iOS */
+    .ios-segment {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .ios-segment-btn {
+      border-radius: 9px;
+      transition: all 0.16s ease;
+    }
+    .ios-segment-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38BDF8;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Toggle Switch iOS */
+    .ios-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 44px;
+      height: 26px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1);
+    }
+    .ios-switch:checked {
+      background: #22C55E;
+    }
+    .ios-switch:checked::after {
+      transform: translateX(18px);
+    }
+
+    /* Cartão selecionável */
+    .pro-chip {
+      background: rgba(11, 13, 19, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.15s ease;
+    }
+    .pro-chip.active {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #FDE68A;
+    }
+    .pro-chip.active-cyan {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #BAE6FD;
+    }
+
+    /* Abas */
+    .tab-view {
+      display: none;
+    }
+    .tab-view.active {
+      display: block;
+      animation: tabIn 0.15s ease-out;
+    }
+    @keyframes tabIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Sheet Nativo */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    /* Animação do fluxo paralelo do Reverb */
+    @keyframes pulseFlow {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .flow-pulse {
+      animation: pulseFlow 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="flex justify-center bg-[#0A0B0F]">
+
+  <!-- SHELL PERSISTENTE DE APP NATIVO (100dvh) -->
+  <div id="appShell" class="w-full max-w-[500px] h-[100dvh] flex flex-col bg-[#0A0B0F] relative overflow-hidden md:border-x md:border-white/10">
+
+    <!-- ======================================================= -->
+    <!-- 1. HEADER NATIVO COMPACTO (SAFE-AREA TOP)               -->
+    <!-- ======================================================= -->
+    <header class="ios-glass safe-top px-3.5 pb-2.5 border-b border-white/[0.08] flex items-center justify-between gap-2 z-30 flex-shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#F59E0B] to-[#B45309] flex items-center justify-center shadow-md flex-shrink-0">
+          <svg class="w-4 h-4 text-[#0A0B0F]" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="9" width="2.6" height="6" rx="1.3"/>
+            <rect x="7.5" y="5" width="2.6" height="14" rx="1.3"/>
+            <rect x="12" y="3" width="2.6" height="18" rx="1.3"/>
+            <rect x="16.5" y="7" width="2.6" height="10" rx="1.3"/>
+          </svg>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <div class="text-[13px] font-bold tracking-tight text-white">Studio Audio</div>
+          <div id="headerFileName" class="text-[10px] text-slate-400 truncate max-w-[120px]">Nenhuma mídia</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <!-- Undo / Redo -->
+        <button id="undoBtn" type="button" title="Desfazer" disabled class="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-slate-300 disabled:opacity-30 active:scale-95 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
+        </button>
+        <button id="redoBtn" type="button" title="Refazer" disabled class="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-slate-300 disabled:opacity-30 active:scale-95 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>
+        </button>
+
+        <!-- Toggle A/B Tátil -->
+        <button id="abBtn" type="button" class="h-8 px-2.5 rounded-lg text-[10px] font-bold tracking-wide uppercase border transition active:scale-95 bg-[#38BDF8]/15 border-[#38BDF8]/50 text-[#38BDF8]">
+          PROCESSADO
+        </button>
+
+        <!-- Menu Projeto / App iOS -->
+        <button id="openSheetBtn" type="button" title="Projeto & App iOS" class="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-slate-200 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- AVISO DISCRETO DE DESBLOQUEIO DE ÁUDIO / CHAVE SILENCIOSA iOS -->
+    <div id="iosAudioBanner" class="hidden px-3.5 py-1.5 bg-[#F59E0B]/15 border-b border-[#F59E0B]/30 flex items-center justify-between gap-2 text-[11px] text-amber-200 flex-shrink-0">
+      <span class="truncate">Toque para ativar áudio · Verifique a chave silenciosa do iPhone</span>
+      <button id="unlockAudioBtn" type="button" class="px-2.5 py-0.5 rounded-md bg-[#F59E0B] text-[#0A0B0F] font-bold text-[10px] uppercase flex-shrink-0">Ativar</button>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- 2. DOCK DE MÍDIA E TRANSPORTE PERSISTENTE               -->
+    <!-- ======================================================= -->
+    <section id="transportDock" class="bg-[#0D0F16] border-b border-white/[0.08] px-3.5 py-2.5 space-y-2 flex-shrink-0 z-20">
+
+      <!-- Prévia de Vídeo (Recolhível) -->
+      <div id="videoStageWrap" class="hidden relative w-full bg-black rounded-xl overflow-hidden border border-white/10 transition-all duration-200" style="height: 148px;">
+        <video id="mediaPlayer" playsinline webkit-playsinline preload="metadata" crossorigin="anonymous" class="w-full h-full object-contain"></video>
+        <button id="toggleVideoSizeBtn" type="button" class="absolute top-2 right-2 px-2 py-1 rounded-md bg-black/70 backdrop-blur text-[10px] font-semibold text-white border border-white/15">
+          Expandir
+        </button>
+      </div>
+      <!-- Elemento de áudio oculto não é necessário pois <video> reproduz áudio e vídeo -->
+
+      <!-- Waveform Interativa + Loop A-B + Tempo -->
+      <div class="space-y-1">
+        <div class="relative w-full h-11 bg-[#08090D] rounded-xl border border-white/[0.07] overflow-hidden cursor-pointer touch-none" id="waveformBox">
+          <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
+          <div id="waveformEmptyHint" class="absolute inset-0 flex items-center justify-center text-[11px] text-slate-500 pointer-events-none">
+            Importe um vídeo/áudio ou toque em Demo
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[10px] tabular text-slate-400 px-0.5">
+          <span id="timeCurrent">00:00.0</span>
+          <!-- Controles compactos Loop A-B -->
+          <div class="flex items-center gap-1">
+            <button id="loopSetABtn" type="button" class="px-1.5 py-0.5 rounded bg-white/[0.05] hover:bg-white/10 text-[9px] font-bold text-slate-300 border border-white/[0.08]">A</button>
+            <button id="loopSetBBtn" type="button" class="px-1.5 py-0.5 rounded bg-white/[0.05] hover:bg-white/10 text-[9px] font-bold text-slate-300 border border-white/[0.08]">B</button>
+            <button id="loopToggleBtn" type="button" class="px-2 py-0.5 rounded bg-white/[0.05] text-[9px] font-bold text-slate-400 border border-white/[0.08]">LOOP OFF</button>
+            <button id="loopClearBtn" type="button" class="hidden px-1.5 py-0.5 rounded bg-red-500/15 text-[9px] font-bold text-red-300 border border-red-500/30">×</button>
+          </div>
+          <span id="timeTotal">00:00.0</span>
+        </div>
+      </div>
+
+      <!-- Linha de Transporte + Medidor Stereo L/R -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="rew5Btn" type="button" class="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] text-[11px] tabular font-bold text-slate-200 active:scale-95 transition">−5s</button>
+          <button id="playBtn" type="button" class="w-11 h-9 rounded-xl bg-white text-[#0A0B0F] flex items-center justify-center shadow-md active:scale-95 transition">
+            <svg id="playIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <button id="fwd5Btn" type="button" class="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] text-[11px] tabular font-bold text-slate-200 active:scale-95 transition">+5s</button>
+        </div>
+
+        <!-- Medidor Stereo L/R Peak/RMS + Clip -->
+        <div class="flex-1 min-w-0 bg-[#08090D] border border-white/[0.07] rounded-xl px-2 py-1.5 space-y-1">
+          <div class="flex items-center justify-between text-[9px] tabular">
+            <span class="text-slate-500 font-bold">L/R OUT</span>
+            <div class="flex items-center gap-1.5">
+              <span id="dockPeakDb" class="text-slate-300">-∞ dB</span>
+              <span id="dockClipLed" class="px-1 rounded text-[8px] font-bold bg-white/5 text-slate-600">CLIP</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
+              <div id="meterL" class="h-full bg-gradient-to-r from-[#22C55E] via-[#F59E0B] to-[#EF4444]" style="width:0%"></div>
+            </div>
+            <div class="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
+              <div id="meterR" class="h-full bg-gradient-to-r from-[#22C55E] via-[#F59E0B] to-[#EF4444]" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botões Rápidos Importar / Demo -->
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <label for="fileInput" class="h-9 px-2.5 rounded-xl bg-white/[0.07] border border-white/[0.1] flex items-center justify-center text-[10px] font-bold text-slate-100 cursor-pointer active:scale-95 transition">
+            Mídia
+            <input id="fileInput" type="file" accept="video/*,audio/*,.mp4,.mov,.webm,.wav,.mp3,.m4a" class="hidden" />
+          </label>
+          <button id="demoBtn" type="button" class="h-9 px-2.5 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-[10px] font-bold text-[#F59E0B] active:scale-95 transition">
+            Demo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- 3. ÁREA DE CONTEÚDO ROLÁVEL DAS 5 ABAS                  -->
+    <!-- ======================================================= -->
+    <main class="flex-1 scroll-area px-3.5 py-3.5 space-y-3.5">
+
+      <!-- ===================================================== -->
+      <!-- ABA 1: INÍCIO / TOM                                   -->
+      <!-- ===================================================== -->
+      <section id="view-tom" class="tab-view active space-y-3.5">
+
+        <!-- Presets de Estúdio -->
+        <div class="ios-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#F59E0B] uppercase">Quick Master</div>
+              <h2 class="text-sm font-bold text-white">Presets de Estúdio</h2>
+            </div>
+            <button id="saveCustomPresetQuickBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/[0.07] border border-white/10 text-[10px] font-semibold text-slate-200 active:scale-95">
+              + Salvar Atual
+            </button>
+          </div>
+
+          <div id="factoryPresetsGrid" class="grid grid-cols-2 gap-2"></div>
+
+          <!-- Presets Personalizados do Usuário -->
+          <div id="customPresetsWrap" class="hidden pt-2 border-t border-white/[0.07] space-y-2">
+            <div class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Meus Presets</div>
+            <div id="customPresetsList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Tone Enhancer -->
+        <div class="ios-card p-3.5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#38BDF8] uppercase">Tone Enhancer</div>
+              <h2 class="text-sm font-bold text-white">Corpo, Calor e Ar</h2>
+            </div>
+            <span class="text-[10px] text-slate-500">Toque duplo = zerar</span>
+          </div>
+
+          <!-- Corpo (160 Hz Low-Shelf) -->
+          <div class="ios-subcard p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-white">Corpo</span>
+                <span class="text-[10px] text-slate-400 ml-1.5">Low-Shelf 160 Hz</span>
+              </div>
+              <span id="valBody" class="text-xs tabular font-bold text-[#F59E0B]">0%</span>
+            </div>
+            <input id="slBody" type="range" min="0" max="100" step="1" value="0" data-default="0" class="pro-slider amber-thumb" />
+          </div>
+
+          <!-- Calor (Saturação Harmônica tanh) -->
+          <div class="ios-subcard p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-white">Calor Analógico</span>
+                <span class="text-[10px] text-slate-400 ml-1.5">Harmônicos tanh</span>
+              </div>
+              <span id="valCalor" class="text-xs tabular font-bold text-[#F59E0B]">0%</span>
+            </div>
+            <input id="slCalor" type="range" min="0" max="100" step="1" value="0" data-default="0" class="pro-slider amber-thumb" />
+          </div>
+
+          <!-- Brilho / Ar (High-Shelf 10 kHz) -->
+          <div class="ios-subcard p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-white">Brilho / Ar</span>
+                <span class="text-[10px] text-slate-400 ml-1.5">High-Shelf 10 kHz</span>
+              </div>
+              <span id="valAir" class="text-xs tabular font-bold text-[#38BDF8]">0%</span>
+            </div>
+            <input id="slAir" type="range" min="0" max="100" step="1" value="0" data-default="0" class="pro-slider" />
+          </div>
+
+          <!-- Input Trim -->
+          <div class="ios-subcard p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-white">Ganho de Entrada</span>
+                <span class="text-[10px] text-slate-400 ml-1.5">Input Trim</span>
+              </div>
+              <span id="valInputTrim" class="text-xs tabular font-bold text-slate-200">0.0 dB</span>
+            </div>
+            <input id="slInputTrim" type="range" min="-12" max="12" step="0.5" value="0" data-default="0" class="pro-slider" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ABA 2: EQ 10 BANDAS                                   -->
+      <!-- ===================================================== -->
+      <section id="view-eq" class="tab-view space-y-3.5">
+        <div class="ios-card p-3.5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#38BDF8] uppercase">Equalizador Gráfico</div>
+              <h2 class="text-sm font-bold text-white">EQ 10 Bandas + HPF</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="resetEqBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300">Zerar</button>
+              <input id="swEq" type="checkbox" checked class="ios-switch" />
+            </div>
+          </div>
+
+          <!-- Gráfico Retina: FFT Spectrum + Curva Matemática EQ -->
+          <div class="w-full h-[156px] bg-[#07080C] rounded-xl border border-white/[0.08] overflow-hidden relative">
+            <canvas id="eqSpectrumCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- 10 Faders Verticais -->
+          <div class="overflow-x-auto pb-1">
+            <div id="eqFadersGrid" class="grid grid-cols-10 gap-0.5 min-w-[330px]"></div>
+          </div>
+
+          <!-- Filtro Passa-Altas (HPF) -->
+          <div class="ios-subcard p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <input id="swHpf" type="checkbox" checked class="ios-switch" />
+                <div>
+                  <div class="text-xs font-bold text-white">Passa-Altas (HPF)</div>
+                  <div class="text-[10px] text-slate-400">Remove graves indesejados e vento</div>
+                </div>
+              </div>
+              <span id="valHpfFreq" class="text-xs tabular font-bold text-[#38BDF8]">70 Hz</span>
+            </div>
+
+            <input id="slHpfFreq" type="range" min="20" max="250" step="1" value="70" data-default="70" class="pro-slider" />
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[10px] font-semibold text-slate-400 uppercase">Inclinação (Slope)</span>
+              <div class="ios-segment grid grid-cols-2 w-44 text-[10px] font-bold">
+                <button data-hpf-slope="12" type="button" class="ios-segment-btn py-1 active">12 dB/oct</button>
+                <button data-hpf-slope="24" type="button" class="ios-segment-btn py-1 text-slate-400">24 dB/oct</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ABA 3: DINÂMICA (COMPRESSOR)                          -->
+      <!-- ===================================================== -->
+      <section id="view-comp" class="tab-view space-y-3.5">
+        <div class="ios-card p-3.5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#F59E0B] uppercase">Dinâmica</div>
+              <h2 class="text-sm font-bold text-white">Compressor de Estúdio</h2>
+            </div>
+            <input id="swComp" type="checkbox" checked class="ios-switch" />
+          </div>
+
+          <!-- Segmented Control OPTO / FET / VCA -->
+          <div class="ios-segment grid grid-cols-3 text-xs font-bold">
+            <button data-comp-model="opto" type="button" class="ios-segment-btn py-2 active">OPTO</button>
+            <button data-comp-model="fet" type="button" class="ios-segment-btn py-2 text-slate-400">FET</button>
+            <button data-comp-model="vca" type="button" class="ios-segment-btn py-2 text-slate-400">VCA</button>
+          </div>
+          <p id="compModelDesc" class="text-[11px] text-slate-400 px-0.5 leading-snug"></p>
+
+          <!-- Presets rápidos do Compressor -->
+          <div id="compPresetsRow" class="grid grid-cols-2 gap-1.5"></div>
+
+          <!-- Medidor de Redução de Ganho (GR) -->
+          <div class="ios-subcard p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] tabular">
+              <span class="font-bold text-slate-400 uppercase">Redução de Ganho (GR)</span>
+              <span id="valCompGr" class="font-bold text-[#EF4444]">0.0 dB</span>
+            </div>
+            <div class="h-2.5 w-full bg-white/[0.06] rounded-full overflow-hidden flex justify-end">
+              <div id="barCompGr" class="h-full bg-gradient-to-l from-[#EF4444] to-[#F59E0B]" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Controles Avançados -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="ios-subcard p-2.5 space-y-2">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">THRESHOLD</span><span id="valCompThresh" class="text-white font-bold">-20 dB</span></div>
+              <input id="slCompThresh" type="range" min="-50" max="0" step="0.5" value="-20" data-default="-20" class="pro-slider" />
+            </div>
+            <div class="ios-subcard p-2.5 space-y-2">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">RATIO</span><span id="valCompRatio" class="text-white font-bold">3.0:1</span></div>
+              <input id="slCompRatio" type="range" min="1" max="20" step="0.5" value="3" data-default="3" class="pro-slider" />
+            </div>
+            <div class="ios-subcard p-2.5 space-y-2">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">ATTACK</span><span id="valCompAttack" class="text-white font-bold">35 ms</span></div>
+              <input id="slCompAttack" type="range" min="1" max="120" step="1" value="35" data-default="35" class="pro-slider" />
+            </div>
+            <div class="ios-subcard p-2.5 space-y-2">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">RELEASE</span><span id="valCompRelease" class="text-white font-bold">260 ms</span></div>
+              <input id="slCompRelease" type="range" min="20" max="1000" step="10" value="260" data-default="260" class="pro-slider" />
+            </div>
+            <div class="ios-subcard p-2.5 space-y-2">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">KNEE</span><span id="valCompKnee" class="text-white font-bold">16 dB</span></div>
+              <input id="slCompKnee" type="range" min="0" max="40" step="1" value="16" data-default="16" class="pro-slider" />
+            </div>
+            <div class="ios-subcard p-2.5 space-y-2">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">MAKEUP</span><span id="valCompMakeup" class="text-[#F59E0B] font-bold">0.0 dB</span></div>
+              <input id="slCompMakeup" type="range" min="0" max="18" step="0.5" value="0" data-default="0" class="pro-slider amber-thumb" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between ios-subcard px-3 py-2.5">
+            <div>
+              <div class="text-xs font-bold text-white">Auto-Makeup</div>
+              <div class="text-[10px] text-slate-400">Compensa ganho automaticamente ao comprimir</div>
+            </div>
+            <input id="swAutoMakeup" type="checkbox" checked class="ios-switch" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ABA 4: REVERB AUXILIAR PARALELO                       -->
+      <!-- ===================================================== -->
+      <section id="view-reverb" class="tab-view space-y-3.5">
+        <div class="ios-card p-3.5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#38BDF8] uppercase">Canal Auxiliar Paralelo</div>
+              <h2 class="text-sm font-bold text-white">Reverb de Estúdio</h2>
+            </div>
+            <input id="swReverb" type="checkbox" checked class="ios-switch" />
+          </div>
+
+          <!-- Diagrama Visual Animado de Roteamento Paralelo -->
+          <div class="ios-subcard p-2.5">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
+              <div class="px-2 py-1 rounded bg-white/[0.06] text-slate-300">IN</div>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <div class="h-[2px] flex-1 bg-[#22C55E]/70"></div>
+                  <span class="text-[9px] text-[#22C55E] whitespace-nowrap">Sinal Seco 100% Intacto</span>
+                  <div class="h-[2px] flex-1 bg-[#22C55E]/70"></div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <div id="revFlowLine1" class="h-[2px] flex-1 bg-[#38BDF8] flow-pulse"></div>
+                  <span id="revFlowLabel" class="text-[9px] text-[#38BDF8] whitespace-nowrap">Aux Send 20%</span>
+                  <div id="revFlowLine2" class="h-[2px] flex-1 bg-[#38BDF8] flow-pulse"></div>
+                </div>
+              </div>
+              <div class="px-2 py-1 rounded bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/30">SOMA</div>
+            </div>
+          </div>
+
+          <!-- 4 Espaços Acústicos -->
+          <div class="ios-segment grid grid-cols-4 text-[11px] font-bold">
+            <button data-rev-model="room" type="button" class="ios-segment-btn py-2 active">Room</button>
+            <button data-rev-model="hall" type="button" class="ios-segment-btn py-2 text-slate-400">Hall</button>
+            <button data-rev-model="plate" type="button" class="ios-segment-btn py-2 text-slate-400">Plate</button>
+            <button data-rev-model="infinito" type="button" class="ios-segment-btn py-2 text-slate-400">Infinito</button>
+          </div>
+
+          <!-- Presets rápidos de Ambiente -->
+          <div id="reverbPresetsRow" class="grid grid-cols-3 gap-1.5"></div>
+
+          <!-- Controles do Canal Auxiliar -->
+          <div class="space-y-2">
+            <div class="ios-subcard p-3 space-y-2">
+              <div class="flex justify-between text-xs"><span class="font-bold text-white">Nível de Envio (Aux Send)</span><span id="valRevSend" class="tabular font-bold text-[#38BDF8]">20%</span></div>
+              <input id="slRevSend" type="range" min="0" max="100" step="1" value="20" data-default="20" class="pro-slider" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="ios-subcard p-2.5 space-y-2">
+                <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">PRÉ-DELAY</span><span id="valRevPre" class="text-white font-bold">18 ms</span></div>
+                <input id="slRevPre" type="range" min="0" max="120" step="1" value="18" data-default="18" class="pro-slider" />
+              </div>
+              <div class="ios-subcard p-2.5 space-y-2">
+                <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">DECAIMENTO</span><span id="valRevDecay" class="text-white font-bold">1.8 s</span></div>
+                <input id="slRevDecay" type="range" min="0.4" max="6.0" step="0.1" value="1.8" data-default="1.8" class="pro-slider" />
+              </div>
+              <div class="ios-subcard p-2.5 space-y-2">
+                <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">AUX HPF</span><span id="valRevHpf" class="text-white font-bold">180 Hz</span></div>
+                <input id="slRevHpf" type="range" min="60" max="500" step="5" value="180" data-default="180" class="pro-slider" />
+              </div>
+              <div class="ios-subcard p-2.5 space-y-2">
+                <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">DAMPING</span><span id="valRevDamp" class="text-white font-bold">5.2 kHz</span></div>
+                <input id="slRevDamp" type="range" min="1500" max="12000" step="100" value="5200" data-default="5200" class="pro-slider" />
+              </div>
+            </div>
+
+            <div class="ios-subcard p-2.5 space-y-2">
+              <div class="flex justify-between text-[10px] tabular"><span class="text-slate-400">LARGURA ESTÉREO</span><span id="valRevWidth" class="text-white font-bold">100%</span></div>
+              <input id="slRevWidth" type="range" min="0" max="100" step="1" value="100" data-default="100" class="pro-slider" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ABA 5: MASTER & EXPORTAR                              -->
+      <!-- ===================================================== -->
+      <section id="view-export" class="tab-view space-y-3.5">
+
+        <!-- Seção Master -->
+        <div class="ios-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#F59E0B] uppercase">Seção Master</div>
+              <h2 class="text-sm font-bold text-white">Saída & Limiter Brickwall</h2>
+            </div>
+            <div class="text-right tabular">
+              <div class="text-[10px] text-slate-400">LUFS Aprox.</div>
+              <div id="valMasterLufs" class="text-xs font-bold text-[#22C55E]">-∞ LUFS</div>
+            </div>
+          </div>
+
+          <div class="ios-subcard p-3 space-y-2">
+            <div class="flex justify-between items-baseline">
+              <span class="text-xs font-bold text-white">Master Output Trim</span>
+              <span id="valMasterDb" class="text-base tabular font-bold text-white">0.0 dB</span>
+            </div>
+            <input id="slMasterDb" type="range" min="-12" max="12" step="0.5" value="0" data-default="0" class="pro-slider amber-thumb" />
+          </div>
+
+          <div class="ios-subcard p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-white">Brickwall Limiter (−1.0 dB)</div>
+                <div class="text-[10px] text-slate-400">Proteção contra distorção digital</div>
+              </div>
+              <input id="swLimiter" type="checkbox" checked class="ios-switch" />
+            </div>
+            <div class="flex items-center justify-between text-[10px] tabular">
+              <span class="text-slate-400">Atuação do Limiter</span>
+              <span id="valLimGr" class="text-[#F59E0B] font-bold">0.0 dB</span>
+            </div>
+            <div class="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden flex justify-end">
+              <div id="barLimGr" class="h-full bg-[#F59E0B]" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartão 1: Exportar Vídeo -->
+        <div class="ios-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#38BDF8] uppercase">Vídeo + Áudio Master</div>
+              <h3 class="text-sm font-bold text-white">Exportar Vídeo (MP4 / WebM)</h3>
+            </div>
+            <span id="videoCodecBadge" class="text-[9px] tabular px-2 py-0.5 rounded bg-white/[0.06] text-slate-300">MP4</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Renderiza o áudio offline com 100% de fidelidade e recombina com o vídeo original para salvar direto na Galeria do iPhone.
+          </p>
+
+          <div id="videoProgWrap" class="hidden space-y-1.5">
+            <div class="flex justify-between text-[10px] tabular text-[#38BDF8]">
+              <span id="videoProgText">Preparando...</span>
+              <span id="videoProgPct">0%</span>
+            </div>
+            <div class="h-2 w-full bg-white/[0.06] rounded-full overflow-hidden">
+              <div id="videoProgBar" class="h-full bg-[#38BDF8] transition-[width] duration-150" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnExportVideo" type="button" class="py-2.5 px-3 rounded-xl bg-white text-[#0A0B0F] font-bold text-xs active:scale-95 transition">
+              Gerar Vídeo
+            </button>
+            <button id="btnCancelVideo" type="button" disabled class="py-2.5 px-3 rounded-xl bg-white/[0.06] border border-white/10 text-slate-300 disabled:opacity-35 font-semibold text-xs">
+              Cancelar
+            </button>
+          </div>
+          <button id="btnShareVideo" type="button" disabled class="hidden w-full py-2.5 px-3 rounded-xl bg-[#38BDF8]/20 border border-[#38BDF8]/50 text-[#38BDF8] font-bold text-xs active:scale-95 transition">
+            Compartilhar / Salvar no iPhone
+          </button>
+        </div>
+
+        <!-- Cartão 2: Exportar WAV -->
+        <div class="ios-card p-3.5 space-y-3">
+          <div>
+            <div class="text-[10px] font-bold tracking-widest text-[#22C55E] uppercase">Renderização Offline Ultrarrápida</div>
+            <h3 class="text-sm font-bold text-white">Exportar Áudio WAV (16-bit PCM)</h3>
+          </div>
+          <p class="text-[11px] text-slate-400">Qualidade de estúdio sem compressão. Funciona 100% offline.</p>
+          <div id="wavProgWrap" class="hidden space-y-1">
+            <div class="flex justify-between text-[10px] tabular text-[#22C55E]"><span id="wavProgText">Renderizando...</span><span id="wavProgPct">0%</span></div>
+            <div class="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden"><div id="wavProgBar" class="h-full bg-[#22C55E]" style="width:0%"></div></div>
+          </div>
+          <button id="btnExportWav" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[#22C55E]/15 border border-[#22C55E]/40 text-[#22C55E] font-bold text-xs active:scale-95 transition">
+            Exportar WAV Estúdio
+          </button>
+        </div>
+
+        <!-- Cartão 3: Exportar MP3 -->
+        <div class="ios-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-[#F59E0B] uppercase">Áudio Compacto</div>
+              <h3 class="text-sm font-bold text-white">Exportar Áudio MP3</h3>
+            </div>
+            <div class="ios-segment grid grid-cols-2 text-[10px] font-bold">
+              <button data-mp3-br="192" type="button" class="ios-segment-btn px-2 py-0.5 text-slate-400">192k</button>
+              <button data-mp3-br="320" type="button" class="ios-segment-btn px-2 py-0.5 active">320k</button>
+            </div>
+          </div>
+          <div id="mp3ProgWrap" class="hidden space-y-1">
+            <div class="flex justify-between text-[10px] tabular text-[#F59E0B]"><span id="mp3ProgText">Codificando...</span><span id="mp3ProgPct">0%</span></div>
+            <div class="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden"><div id="mp3ProgBar" class="h-full bg-[#F59E0B]" style="width:0%"></div></div>
+          </div>
+          <button id="btnExportMp3" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-[#F59E0B] font-bold text-xs active:scale-95 transition">
+            Exportar MP3
+          </button>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- 4. TAB BAR INFERIOR ESTILO iOS (FROSTED GLASS)          -->
+    <!-- ======================================================= -->
+    <nav class="ios-glass safe-bottom border-t border-white/[0.08] px-2 pt-1.5 grid grid-cols-5 gap-1 z-30 flex-shrink-0">
+      <button data-tab="tom" class="tab-btn active flex flex-col items-center justify-center py-1 rounded-xl text-[#F59E0B]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Tom</span>
+      </button>
+      <button data-tab="eq" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l4-6 4 4 4-8 4 5"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">EQ 10B</span>
+      </button>
+      <button data-tab="comp" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Dinâmica</span>
+      </button>
+      <button data-tab="reverb" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Reverb</span>
+      </button>
+      <button data-tab="export" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Exportar</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================= -->
+    <!-- 5. BOTTOM SHEET NATIVO iOS (PROJETO & APP iOS)          -->
+    <!-- ======================================================= -->
+    <div id="projectSheet" class="sheet-backdrop fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center">
+      <div class="sheet-panel w-full max-w-[500px] bg-[#12141C] border-t border-white/15 rounded-t-3xl p-5 safe-bottom space-y-4 max-h-[85dvh] overflow-y-auto">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Projeto & App iOS</h3>
+          <button id="closeSheetBtn" type="button" class="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-slate-200">Fechar</button>
+        </div>
+
+        <!-- Status PWA -->
+        <div class="ios-subcard p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-white">Modo Aplicativo iOS</div>
+            <div id="pwaStatusText" class="text-[11px] text-slate-400">Verificando...</div>
+          </div>
+          <span id="pwaStatusBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/10 text-slate-300">WEB</span>
+        </div>
+
+        <!-- Ações Rápidas de Projeto -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="sheetImportBtn" type="button" class="py-2.5 px-3 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-bold text-white">Importar Mídia</button>
+          <button id="sheetDemoBtn" type="button" class="py-2.5 px-3 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]">Carregar Demo</button>
+          <button id="sheetResetBtn" type="button" class="py-2.5 px-3 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-semibold text-slate-200">Resetar Ajustes</button>
+          <button id="sheetClearDbBtn" type="button" class="py-2.5 px-3 rounded-xl bg-red-500/15 border border-red-500/30 text-xs font-semibold text-red-300">Limpar Cache</button>
+        </div>
+
+        <!-- Salvar Preset Personalizado -->
+        <div class="ios-subcard p-3 space-y-2">
+          <div class="text-xs font-bold text-white">Salvar Preset Personalizado</div>
+          <div class="flex gap-2">
+            <input id="customPresetNameInput" type="text" maxlength="24" placeholder="Ex: Minha Voz Reels" class="flex-1 bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#38BDF8]" />
+            <button id="savePresetConfirmBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[#38BDF8] text-[#0A0B0F] font-bold text-xs">Salvar</button>
+          </div>
+        </div>
+
+        <!-- Modo 100% Offline (Service Worker) -->
+        <div class="ios-subcard p-3 space-y-2">
+          <div class="text-xs font-bold text-white">Modo 100% Offline (Service Worker)</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Baixe o arquivo <code class="text-[#38BDF8]">sw.js</code> e coloque-o na mesma pasta do <code class="text-[#38BDF8]">index.html</code> no Netlify ou GitHub Pages. No Safari, toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>.
+          </p>
+          <button id="downloadSwBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] font-bold text-xs">
+            Baixar sw.js (Offline PWA)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST DISCRETO ESTILO iOS -->
+    <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full ios-glass border border-white/15 text-xs font-semibold text-white shadow-2xl pointer-events-none opacity-0 transition-opacity duration-200 whitespace-nowrap"></div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ARQUITETURA MODULAR ES6+ (STUDIO AUDIO ENGINE)            -->
+  <!-- ========================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+       * 1. CONFIG & PRESETS
+       * ========================================================= */
+      const CONFIG = {
+        STORAGE_KEY: 'studio_audio_pro_v2_state',
+        CUSTOM_PRESETS_KEY: 'studio_audio_pro_v2_presets',
+        IDB_NAME: 'StudioAudioProDB',
+        IDB_STORE: 'media',
+        MAX_UNDO: 30,
+        EQ_FREQS: [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        EQ_LABELS: ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k']
+      };
+
+      const COMP_MODELS = {
+        opto: {
+          name: 'OPTO',
+          desc: 'Estilo LA-2A: ataque musical suave, release lento e knee macio. Ideal para voz e violão.',
+          attack: 35, release: 260, knee: 18, ratio: 3.0, threshold: -20
+        },
+        fet: {
+          name: 'FET',
+          desc: 'Estilo 1176: ataque ultrarrápido, pegada firme e presença imediata para voz pop e percussão.',
+          attack: 2, release: 80, knee: 3, ratio: 6.0, threshold: -22
+        },
+        vca: {
+          name: 'VCA',
+          desc: 'Estilo Console Bus: preciso, transparente e controlado para colar a dinâmica geral.',
+          attack: 12, release: 150, knee: 8, ratio: 4.0, threshold: -18
+        }
+      };
+
+      const COMP_QUICK_PRESETS = [
+        { name: 'Voz Suave', model: 'opto', threshold: -20, ratio: 3, attack: 30, release: 240, knee: 18 },
+        { name: 'Presença Forte', model: 'fet', threshold: -24, ratio: 6, attack: 2, release: 70, knee: 3 },
+        { name: 'Controle Acústico', model: 'vca', threshold: -18, ratio: 3.5, attack: 15, release: 160, knee: 10 },
+        { name: 'Cola Master', model: 'vca', threshold: -14, ratio: 2, attack: 20, release: 180, knee: 12 }
+      ];
+
+      const REVERB_MODELS = {
+        room: { duration: 1.1, decayPow: 2.8, preDelay: 12, damp: 5600 },
+        hall: { duration: 2.6, decayPow: 2.1, preDelay: 28, damp: 4400 },
+        plate: { duration: 1.9, decayPow: 2.3, preDelay: 18, damp: 7800 },
+        infinito: { duration: 4.8, decayPow: 1.6, preDelay: 40, damp: 5000 }
+      };
+
+      const REVERB_QUICK_PRESETS = [
+        { name: 'Sala Íntima', model: 'room', send: 16, preDelay: 12, decay: 1.1, hpf: 200, damp: 5200 },
+        { name: 'Placa Vocal', model: 'plate', send: 24, preDelay: 24, decay: 1.9, hpf: 240, damp: 7200 },
+        { name: 'Cinema', model: 'infinito', send: 38, preDelay: 42, decay: 4.4, hpf: 180, damp: 4600 }
+      ];
+
+      const FACTORY_PRESETS = [
+        {
+          id: 'voz_violao', name: 'Voz & Violão Natural', desc: 'Equilíbrio acústico limpo',
+          patch: {
+            body: 28, calor: 18, air: 20, inputTrim: 0,
+            hpfOn: true, hpfFreq: 75, hpfSlope: 12,
+            eqOn: true, eq: [0, 0.5, 1, 0, -1, 0.5, 1.5, 2, 1.5, 1],
+            compOn: true, compModel: 'opto', compThresh: -20, compRatio: 3, compAttack: 35, compRelease: 250, compKnee: 18, autoMakeup: true, compMakeup: 0,
+            reverbOn: true, reverbModel: 'room', reverbSend: 18, reverbPreDelay: 16, reverbDecay: 1.3, reverbHpf: 200, reverbDamp: 5500, reverbWidth: 100
+          }
+        },
+        {
+          id: 'voz_reels', name: 'Voz Presença / Reels', desc: 'Frente, brilho e impacto',
+          patch: {
+            body: 35, calor: 22, air: 35, inputTrim: 1,
+            hpfOn: true, hpfFreq: 95, hpfSlope: 24,
+            eqOn: true, eq: [-2, -1, 1, 1.5, -2, 1, 2.5, 3.5, 2.5, 1.5],
+            compOn: true, compModel: 'fet', compThresh: -24, compRatio: 5.5, compAttack: 3, compRelease: 80, compKnee: 4, autoMakeup: true, compMakeup: 1,
+            reverbOn: true, reverbModel: 'plate', reverbSend: 16, reverbPreDelay: 26, reverbDecay: 1.7, reverbHpf: 260, reverbDamp: 6800, reverbWidth: 90
+          }
+        },
+        {
+          id: 'acustico_quente', name: 'Acústico Quente', desc: 'Madeira densa e macia',
+          patch: {
+            body: 58, calor: 48, air: 10, inputTrim: 0,
+            hpfOn: true, hpfFreq: 60, hpfSlope: 12,
+            eqOn: true, eq: [1, 1.5, 2.5, 1.5, 0, -0.5, -1, -1.5, -1, 0],
+            compOn: true, compModel: 'opto', compThresh: -22, compRatio: 3.5, compAttack: 40, compRelease: 280, compKnee: 20, autoMakeup: true, compMakeup: 0,
+            reverbOn: true, reverbModel: 'room', reverbSend: 22, reverbPreDelay: 14, reverbDecay: 1.4, reverbHpf: 180, reverbDamp: 4200, reverbWidth: 100
+          }
+        },
+        {
+          id: 'podcast', name: 'Podcast / Fala Limpa', desc: 'Clareza vocal controlada',
+          patch: {
+            body: 25, calor: 12, air: 18, inputTrim: 1.5,
+            hpfOn: true, hpfFreq: 100, hpfSlope: 24,
+            eqOn: true, eq: [-3, -2, 0.5, 1.5, -2.5, 1, 2, 3, 1.5, 0.5],
+            compOn: true, compModel: 'vca', compThresh: -22, compRatio: 4, compAttack: 8, compRelease: 140, compKnee: 8, autoMakeup: true, compMakeup: 1,
+            reverbOn: false, reverbModel: 'room', reverbSend: 0, reverbPreDelay: 10, reverbDecay: 0.8, reverbHpf: 250, reverbDamp: 4500, reverbWidth: 80
+          }
+        },
+        {
+          id: 'estudio_aberto', name: 'Estúdio Aberto', desc: 'Ambiência ampla e ar',
+          patch: {
+            body: 32, calor: 24, air: 40, inputTrim: 0,
+            hpfOn: true, hpfFreq: 70, hpfSlope: 12,
+            eqOn: true, eq: [0, 1, 1.5, 0, -1, 0.5, 1.5, 2.5, 3, 2],
+            compOn: true, compModel: 'vca', compThresh: -19, compRatio: 3, compAttack: 15, compRelease: 180, compKnee: 10, autoMakeup: true, compMakeup: 0,
+            reverbOn: true, reverbModel: 'hall', reverbSend: 34, reverbPreDelay: 30, reverbDecay: 2.6, reverbHpf: 200, reverbDamp: 5800, reverbWidth: 100
+          }
+        },
+        {
+          id: 'flat', name: 'Flat / Reset', desc: 'Sinal neutro sem coloração',
+          patch: {
+            body: 0, calor: 0, air: 0, inputTrim: 0,
+            hpfOn: false, hpfFreq: 20, hpfSlope: 12,
+            eqOn: true, eq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            compOn: false, compModel: 'opto', compThresh: -18, compRatio: 2.5, compAttack: 30, compRelease: 240, compKnee: 16, autoMakeup: false, compMakeup: 0,
+            reverbOn: false, reverbModel: 'room', reverbSend: 0, reverbPreDelay: 18, reverbDecay: 1.5, reverbHpf: 180, reverbDamp: 5200, reverbWidth: 100
+          }
+        }
+      ];
+
+      const createDefaultState = () => ({
+        abProcessed: true,
+        activePresetId: 'voz_violao',
+        inputTrim: 0,
+        body: 28,
+        calor: 18,
+        air: 20,
+        hpfOn: true,
+        hpfFreq: 75,
+        hpfSlope: 12,
+        eqOn: true,
+        eq: [0, 0.5, 1, 0, -1, 0.5, 1.5, 2, 1.5, 1],
+        compOn: true,
+        compModel: 'opto',
+        compThresh: -20,
+        compRatio: 3,
+        compAttack: 35,
+        compRelease: 250,
+        compKnee: 18,
+        autoMakeup: true,
+        compMakeup: 0,
+        reverbOn: true,
+        reverbModel: 'room',
+        reverbSend: 18,
+        reverbPreDelay: 16,
+        reverbDecay: 1.3,
+        reverbHpf: 200,
+        reverbDamp: 5500,
+        reverbWidth: 100,
+        masterDb: 0,
+        limiterOn: true,
+        mp3Bitrate: 320
+      });
+
+      /* =========================================================
+       * 2. PWAManager (Ícone 180x180, Manifest, Standalone, sw.js)
+       * ========================================================= */
+      const PWAManager = {
+        init() {
+          const iconUrl = this.generateAppIcon(180);
+          document.getElementById('appleTouchIcon').href = iconUrl;
+          document.getElementById('faviconLink').href = iconUrl;
+
+          const manifest = {
+            name: 'Studio Audio Workstation',
+            short_name: 'Studio Audio',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#0A0B0F',
+            theme_color: '#0A0B0F',
+            orientation: 'portrait',
+            icons: [{ src: iconUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }]
+          };
+          const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          document.getElementById('manifestLink').href = URL.createObjectURL(mBlob);
+
+          const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+          const badge = document.getElementById('pwaStatusBadge');
+          const txt = document.getElementById('pwaStatusText');
+          if (isStandalone) {
+            badge.textContent = 'APP NATIVO';
+            badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#22C55E]/20 text-[#22C55E]';
+            txt.textContent = 'Executando em tela cheia (Standalone iOS).';
+          } else {
+            badge.textContent = 'SAFARI / WEB';
+            txt.textContent = 'Adicione à Tela de Início pelo Safari para tela cheia.';
+          }
+
+          // Tenta registrar sw.js caso já exista na mesma pasta
+          if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+        },
+
+        generateAppIcon(size) {
+          const c = document.createElement('canvas');
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext('2d');
+
+          // Fundo escuro metálico estúdio
+          const bg = ctx.createLinearGradient(0, 0, size, size);
+          bg.addColorStop(0, '#161925');
+          bg.addColorStop(1, '#08090D');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, size, size);
+
+          // Anel sutil
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Barras de onda sonora em âmbar/ciano
+          const bars = [0.24, 0.48, 0.72, 0.56, 0.32];
+          const barW = size * 0.085;
+          const gap = size * 0.045;
+          const totalW = bars.length * barW + (bars.length - 1) * gap;
+          let x = (size - totalW) / 2;
+
+          bars.forEach((hRatio, idx) => {
+            const h = size * 0.52 * hRatio;
+            const y = (size - h) / 2;
+            const grad = ctx.createLinearGradient(0, y, 0, y + h);
+            grad.addColorStop(0, idx === 2 ? '#38BDF8' : '#F59E0B');
+            grad.addColorStop(1, idx === 2 ? '#0284C7' : '#B45309');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, h, barW / 2);
+            ctx.fill();
+            x += barW + gap;
+          });
+
+          return c.toDataURL('image/png');
+        },
+
+        downloadServiceWorker() {
+          const swCode = `const CACHE = 'studio-audio-v2';
+const ASSETS = ['./', './index.html'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+      if (e.request.method === 'GET' && res.status === 200) {
+        const clone = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, clone));
+      }
+      return res;
+    }).catch(() => cached))
+  );
+});`;
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'sw.js';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      };
+
+      /* =========================================================
+       * 3. STORE (Estado, Undo/Redo até 30, Auto-Save, Custom Presets)
+       * ========================================================= */
+      const Store = {
+        state: createDefaultState(),
+        customPresets: [],
+        undoStack: [],
+        redoStack: [],
+        saveTimer: null,
+        listeners: [],
+
+        init() {
+          try {
+            const saved = localStorage.getItem(CONFIG.STORAGE_KEY);
+            if (saved) this.state = { ...createDefaultState(), ...JSON.parse(saved) };
+            const cp = localStorage.getItem(CONFIG.CUSTOM_PRESETS_KEY);
+            if (cp) this.customPresets = JSON.parse(cp);
+          } catch (e) { /* ignore */ }
+        },
+
+        subscribe(fn) {
+          this.listeners.push(fn);
+        },
+
+        notify(commitHistory = false) {
+          if (commitHistory) {
+            this.undoStack.push(JSON.stringify(this.state));
+            if (this.undoStack.length > CONFIG.MAX_UNDO) this.undoStack.shift();
+            this.redoStack = [];
+          }
+          clearTimeout(this.saveTimer);
+          this.saveTimer = setTimeout(() => {
+            try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
+          }, 250);
+          this.listeners.forEach((fn) => fn(this.state));
+        },
+
+        pushSnapshot() {
+          this.undoStack.push(JSON.stringify(this.state));
+          if (this.undoStack.length > CONFIG.MAX_UNDO) this.undoStack.shift();
+          this.redoStack = [];
+        },
+
+        undo() {
+          if (!this.undoStack.length) return false;
+          this.redoStack.push(JSON.stringify(this.state));
+          this.state = JSON.parse(this.undoStack.pop());
+          this.notify(false);
+          return true;
+        },
+
+        redo() {
+          if (!this.redoStack.length) return false;
+          this.undoStack.push(JSON.stringify(this.state));
+          this.state = JSON.parse(this.redoStack.pop());
+          this.notify(false);
+          return true;
+        },
+
+        saveCustomPreset(name) {
+          const clean = name.trim();
+          if (!clean) return false;
+          const copy = JSON.parse(JSON.stringify(this.state));
+          delete copy.abProcessed;
+          const id = 'user_' + Date.now();
+          this.customPresets.push({ id, name: clean, patch: copy });
+          try { localStorage.setItem(CONFIG.CUSTOM_PRESETS_KEY, JSON.stringify(this.customPresets)); } catch (e) {}
+          this.state.activePresetId = id;
+          this.notify(false);
+          return true;
+        },
+
+        deleteCustomPreset(id) {
+          this.customPresets = this.customPresets.filter((p) => p.id !== id);
+          try { localStorage.setItem(CONFIG.CUSTOM_PRESETS_KEY, JSON.stringify(this.customPresets)); } catch (e) {}
+          this.notify(false);
+        }
+      };
+
+      /* =========================================================
+       * 4. MediaDB (IndexedDB para persistência de mídia)
+       * ========================================================= */
+      const MediaDB = {
+        open() {
+          return new Promise((resolve, reject) => {
+            const req = indexedDB.open(CONFIG.IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              if (!req.result.objectStoreNames.contains(CONFIG.IDB_STORE)) {
+                req.result.createObjectStore(CONFIG.IDB_STORE);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        },
+        async save(file, name, isVideo) {
+          try {
+            const db = await this.open();
+            const tx = db.transaction(CONFIG.IDB_STORE, 'readwrite');
+            tx.objectStore(CONFIG.IDB_STORE).put({ file, name, isVideo }, 'last');
+          } catch (e) {}
+        },
+        async load() {
+          try {
+            const db = await this.open();
+            return await new Promise((resolve) => {
+              const req = db.transaction(CONFIG.IDB_STORE, 'readonly').objectStore(CONFIG.IDB_STORE).get('last');
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            });
+          } catch (e) { return null; }
+        },
+        async clear() {
+          try {
+            const db = await this.open();
+            db.transaction(CONFIG.IDB_STORE, 'readwrite').objectStore(CONFIG.IDB_STORE).delete('last');
+          } catch (e) {}
+        }
+      };
+
+      /* =========================================================
+       * 5. DSPFactory (Paridade 100% Real-Time vs Offline)
+       * ========================================================= */
+      const dbToGain = (db) => Math.pow(10, db / 20);
+
+      const DSPFactory = {
+        irCache: {},
+
+        makeTanhCurve(amount = 0.7) {
+          const n = 2048;
+          const curve = new Float32Array(n);
+          const drive = 1 + amount * 3.8;
+          const norm = Math.tanh(drive);
+          for (let i = 0; i < n; i++) {
+            const x = (i * 2) / n - 1;
+            curve[i] = Math.tanh(x * drive) / norm;
+          }
+          return curve;
+        },
+
+        createImpulseResponse(ctx, modelId, decaySec) {
+          const cfg = REVERB_MODELS[modelId] || REVERB_MODELS.room;
+          const dur = Math.max(0.35, Math.min(6.5, decaySec || cfg.duration));
+          const key = `${ctx.sampleRate}_${modelId}_${dur.toFixed(1)}`;
+          if (this.irCache[key]) return this.irCache[key];
+
+          const sr = ctx.sampleRate;
+          const len = Math.floor(sr * dur);
+          const buf = ctx.createBuffer(2, len, sr);
+
+          for (let ch = 0; ch < 2; ch++) {
+            const out = buf.getChannelData(ch);
+            let seed = ch === 0 ? 19283 : 91827;
+            const rand = () => {
+              seed = (seed * 16807) % 2147483647;
+              return (seed - 1) / 1073741823.5 - 1;
+            };
+            let lp = 0;
+            const alpha = modelId === 'plate' ? 0.65 : (modelId === 'hall' ? 0.36 : 0.48);
+
+            for (let i = 0; i < len; i++) {
+              const t = i / len;
+              const env = Math.min(1, i / (sr * 0.014)) * Math.pow(1 - t, cfg.decayPow);
+              const w = rand();
+              lp = lp + alpha * (w - lp);
+              out[i] = lp * env * 0.65;
+            }
+            // Reflexões iniciais estéreo
+            const ers = ch === 0 ? [0.007, 0.015, 0.027, 0.041] : [0.010, 0.019, 0.032, 0.047];
+            ers.forEach((sec, idx) => {
+              const p = Math.floor(sec * sr);
+              if (p < len) out[p] += (0.26 / (idx + 1)) * (idx % 2 === 0 ? 1 : -1);
+            });
+          }
+
+          this.irCache[key] = buf;
+          return buf;
+        },
+
+        buildAudioChain(ctx, sourceNode, destNode, state) {
+          const n = {};
+
+          // Crossfade A/B sem estalos
+          n.abDry = ctx.createGain();
+          n.abWet = ctx.createGain();
+          n.inputTrim = ctx.createGain();
+
+          sourceNode.connect(n.abDry);
+          sourceNode.connect(n.inputTrim);
+
+          // HPF (2 estágios em cascata para suportar 12 ou 24 dB/oct)
+          n.hpf1 = ctx.createBiquadFilter();
+          n.hpf1.type = 'highpass';
+          n.hpf1.Q.value = 0.707;
+          n.hpf2 = ctx.createBiquadFilter();
+          n.hpf2.type = 'highpass';
+          n.hpf2.Q.value = 0.707;
+
+          // 10 Bandas EQ
+          n.eqBands = CONFIG.EQ_FREQS.map((f) => {
+            const b = ctx.createBiquadFilter();
+            b.type = 'peaking';
+            b.frequency.value = f;
+            b.Q.value = 1.4;
+            b.gain.value = 0;
+            return b;
+          });
+
+          n.inputTrim.connect(n.hpf1);
+          n.hpf1.connect(n.hpf2);
+          let cur = n.hpf2;
+          n.eqBands.forEach((b) => { cur.connect(b); cur = b; });
+
+          // Tone Enhancer: Corpo (160 Hz), Brilho/Ar (10 kHz), Calor (tanh paralelo)
+          n.bodyShelf = ctx.createBiquadFilter();
+          n.bodyShelf.type = 'lowshelf';
+          n.bodyShelf.frequency.value = 160;
+
+          n.airShelf = ctx.createBiquadFilter();
+          n.airShelf.type = 'highshelf';
+          n.airShelf.frequency.value = 10000;
+
+          cur.connect(n.bodyShelf);
+          n.bodyShelf.connect(n.airShelf);
+
+          n.calorDry = ctx.createGain();
+          n.calorWet = ctx.createGain();
+          n.calorShaper = ctx.createWaveShaper();
+          n.calorShaper.curve = this.makeTanhCurve(0.7);
+          n.calorShaper.oversample = '2x';
+          n.calorLpf = ctx.createBiquadFilter();
+          n.calorLpf.type = 'lowpass';
+          n.calorLpf.frequency.value = 7000;
+          n.calorSum = ctx.createGain();
+
+          n.airShelf.connect(n.calorDry);
+          n.calorDry.connect(n.calorSum);
+          n.airShelf.connect(n.calorShaper);
+          n.calorShaper.connect(n.calorLpf);
+          n.calorLpf.connect(n.calorWet);
+          n.calorWet.connect(n.calorSum);
+
+          // Compressor (com bypass suave)
+          n.compBypass = ctx.createGain();
+          n.compWet = ctx.createGain();
+          n.comp = ctx.createDynamicsCompressor();
+          n.compMakeup = ctx.createGain();
+          n.compSum = ctx.createGain();
+
+          n.calorSum.connect(n.compBypass);
+          n.compBypass.connect(n.compSum);
+          n.calorSum.connect(n.comp);
+          n.comp.connect(n.compMakeup);
+          n.compMakeup.connect(n.compWet);
+          n.compWet.connect(n.compSum);
+
+          // Reverb Auxiliar Paralelo Real (Sinal seco 100% intacto)
+          n.revSum = ctx.createGain();
+          n.compSum.connect(n.revSum);
+
+          n.revPreDelay = ctx.createDelay(0.2);
+          n.revHpf = ctx.createBiquadFilter();
+          n.revHpf.type = 'highpass';
+          n.revDamp = ctx.createBiquadFilter();
+          n.revDamp.type = 'lowpass';
+          n.revConvolver = ctx.createConvolver();
+          n.revSendGain = ctx.createGain();
+
+          // Controle de Largura Estéreo (M/S simplificado via cross-mix L/R)
+          n.revSplit = ctx.createChannelSplitter(2);
+          n.revMerge = ctx.createChannelMerger(2);
+          n.revLL = ctx.createGain();
+          n.revRR = ctx.createGain();
+          n.revLR = ctx.createGain();
+          n.revRL = ctx.createGain();
+
+          n.compSum.connect(n.revPreDelay);
+          n.revPreDelay.connect(n.revHpf);
+          n.revHpf.connect(n.revDamp);
+          n.revDamp.connect(n.revConvolver);
+          n.revConvolver.connect(n.revSplit);
+
+          n.revSplit.connect(n.revLL, 0);
+          n.revSplit.connect(n.revLR, 0);
+          n.revSplit.connect(n.revRR, 1);
+          n.revSplit.connect(n.revRL, 1);
+
+          n.revLL.connect(n.revMerge, 0, 0);
+          n.revRL.connect(n.revMerge, 0, 0);
+          n.revRR.connect(n.revMerge, 0, 1);
+          n.revLR.connect(n.revMerge, 0, 1);
+
+          n.revMerge.connect(n.revSendGain);
+          n.revSendGain.connect(n.revSum);
+
+          // Master Output Trim + Limiter Brickwall (-1.0 dB)
+          n.masterTrim = ctx.createGain();
+          n.revSum.connect(n.masterTrim);
+
+          n.limBypass = ctx.createGain();
+          n.limWet = ctx.createGain();
+          n.limiter = ctx.createDynamicsCompressor();
+          n.limiter.threshold.value = -1.0;
+          n.limiter.knee.value = 0;
+          n.limiter.ratio.value = 20;
+          n.limiter.attack.value = 0.001;
+          n.limiter.release.value = 0.06;
+          n.limSum = ctx.createGain();
+
+          n.masterTrim.connect(n.limBypass);
+          n.limBypass.connect(n.limSum);
+          n.masterTrim.connect(n.limiter);
+          n.limiter.connect(n.limWet);
+          n.limWet.connect(n.limSum);
+
+          n.limSum.connect(n.abWet);
+
+          // Soma Final A/B
+          n.finalOut = ctx.createGain();
+          n.abDry.connect(n.finalOut);
+          n.abWet.connect(n.finalOut);
+
+          // Se for tempo real, anexa analisadores Stereo L/R + FFT + StreamDest
+          if (ctx instanceof AudioContext) {
+            n.fftAnalyser = ctx.createAnalyser();
+            n.fftAnalyser.fftSize = 2048;
+            n.fftAnalyser.smoothingTimeConstant = 0.8;
+
+            n.outSplit = ctx.createChannelSplitter(2);
+            n.analyserL = ctx.createAnalyser();
+            n.analyserL.fftSize = 512;
+            n.analyserR = ctx.createAnalyser();
+            n.analyserR.fftSize = 512;
+
+            n.finalOut.connect(n.fftAnalyser);
+            n.fftAnalyser.connect(destNode);
+
+            n.finalOut.connect(n.outSplit);
+            n.outSplit.connect(n.analyserL, 0);
+            n.outSplit.connect(n.analyserR, 1);
+          } else {
+            n.finalOut.connect(destNode);
+          }
+
+          this.applyParams(ctx, n, state, true);
+          return n;
+        },
+
+        applyParams(ctx, n, s, immediate = false) {
+          if (!ctx || !n) return;
+          const now = ctx.currentTime;
+          const set = (param, val, tc = 0.015) => {
+            if (immediate) param.setValueAtTime(val, now);
+            else param.setTargetAtTime(val, now, tc);
+          };
+
+          // A/B crossfade suave (15ms)
+          set(n.abDry.gain, s.abProcessed ? 0 : 1, 0.005);
+          set(n.abWet.gain, s.abProcessed ? 1 : 0, 0.005);
+
+          // Input Trim
+          set(n.inputTrim.gain, dbToGain(s.inputTrim));
+
+          // HPF
+          const hpfActive = s.eqOn && s.hpfOn;
+          set(n.hpf1.frequency, hpfActive ? s.hpfFreq : 10);
+          set(n.hpf2.frequency, (hpfActive && s.hpfSlope === 24) ? s.hpfFreq : 10);
+
+          // 10 Bandas EQ
+          n.eqBands.forEach((b, i) => set(b.gain, s.eqOn ? s.eq[i] : 0));
+
+          // Tone Enhancer
+          set(n.bodyShelf.gain, (s.body / 100) * 6.0);
+          set(n.airShelf.gain, (s.air / 100) * 5.5);
+          const cal = s.calor / 100;
+          set(n.calorDry.gain, 1 - cal * 0.35);
+          set(n.calorWet.gain, cal * 0.42);
+
+          // Compressor + Auto-Makeup
+          set(n.compBypass.gain, s.compOn ? 0 : 1);
+          set(n.compWet.gain, s.compOn ? 1 : 0);
+          set(n.comp.threshold, s.compThresh);
+          set(n.comp.ratio, s.compRatio);
+          set(n.comp.attack, s.compAttack / 1000);
+          set(n.comp.release, s.compRelease / 1000);
+          set(n.comp.knee, s.compKnee);
+
+          let makeupDb = s.compMakeup;
+          if (s.autoMakeup && s.compOn) {
+            const estReduction = Math.max(0, (-s.compThresh - 10) * (1 - 1 / s.compRatio) * 0.32);
+            makeupDb += Math.min(8, estReduction);
+          }
+          set(n.compMakeup.gain, dbToGain(makeupDb));
+
+          // Reverb Auxiliar Paralelo
+          set(n.revPreDelay.delayTime, s.reverbPreDelay / 1000);
+          set(n.revHpf.frequency, s.reverbHpf);
+          set(n.revDamp.frequency, s.reverbDamp);
+          set(n.revSendGain.gain, s.reverbOn ? (s.reverbSend / 100) * 0.85 : 0);
+
+          // Largura Estéreo (100% = estéreo puro, 0% = mono)
+          const w = s.reverbWidth / 100;
+          const mainG = 0.5 + 0.5 * w;
+          const crossG = 0.5 - 0.5 * w;
+          set(n.revLL.gain, mainG);
+          set(n.revRR.gain, mainG);
+          set(n.revLR.gain, crossG);
+          set(n.revRL.gain, crossG);
+
+          const irKey = `${s.reverbModel}_${Number(s.reverbDecay).toFixed(1)}`;
+          if (n._irKey !== irKey) {
+            n.revConvolver.buffer = this.createImpulseResponse(ctx, s.reverbModel, s.reverbDecay);
+            n._irKey = irKey;
+          }
+
+          // Master & Limiter
+          set(n.masterTrim.gain, dbToGain(s.masterDb));
+          set(n.limBypass.gain, s.limiterOn ? 0 : 1);
+          set(n.limWet.gain, s.limiterOn ? 1 : 0);
+        }
+      };
+
+      /* =========================================================
+       * 6. DemoSynthesizer (Violão Dedilhado Estéreo Expressivo)
+       * ========================================================= */
+      const DemoSynthesizer = {
+        createWavBlob() {
+          const sr = 44100;
+          const dur = 12;
+          const len = sr * dur;
+          const L = new Float32Array(len);
+          const R = new Float32Array(len);
+
+          // Em9 -> Cmaj7 -> G6 -> Dadd9
+          const chords = [
+            [82.41, 164.81, 246.94, 293.66, 369.99, 493.88],
+            [130.81, 196.00, 246.94, 329.63, 392.00, 493.88],
+            [98.00, 196.00, 246.94, 293.66, 369.99, 493.88],
+            [146.83, 220.00, 293.66, 369.99, 440.00, 587.33]
+          ];
+
+          const pluck = (t0, freq, dSec, amp, pan) => {
+            const start = Math.floor(t0 * sr);
+            const n = Math.floor(dSec * sr);
+            const gL = amp * Math.cos((pan + 1) * Math.PI * 0.25);
+            const gR = amp * Math.sin((pan + 1) * Math.PI * 0.25);
+
+            for (let i = 0; i < n && start + i < len; i++) {
+              const t = i / sr;
+              const env = Math.min(1, t / 0.004);
+              // Transiente de palheta/dedo nos primeiros 12ms
+              const pick = t < 0.012 ? (Math.sin(t * 2800) * Math.exp(-t * 260) * 0.22) : 0;
+              const body =
+                0.60 * Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 2.1) +
+                0.28 * Math.sin(2 * Math.PI * freq * 2 * t) * Math.exp(-t * 4.2) +
+                0.11 * Math.sin(2 * Math.PI * freq * 3 * t) * Math.exp(-t * 7.5) +
+                0.05 * Math.sin(2 * Math.PI * freq * 4 * t) * Math.exp(-t * 11.0);
+              const s = env * (body + pick);
+              L[start + i] += s * gL;
+              R[start + i] += s * gR;
+            }
+          };
+
+          chords.forEach((notes, ci) => {
+            const base = ci * 3.0;
+            const seq = [0, 2, 3, 4, 5, 4, 3, 2];
+            seq.forEach((ni, step) => {
+              const dyn = step === 0 ? 0.30 : (step === 4 ? 0.25 : 0.19);
+              pluck(base + step * 0.365, notes[ni], 2.5, dyn, -0.35 + (ni / 5) * 0.7);
+            });
+          });
+
+          let max = 0.01;
+          for (let i = 0; i < len; i++) max = Math.max(max, Math.abs(L[i]), Math.abs(R[i]));
+          const norm = 0.78 / max;
+          for (let i = 0; i < len; i++) { L[i] *= norm; R[i] *= norm; }
+
+          return ExportEngine.encodeWav(L, R, sr);
+        }
+      };
+
+      /* =========================================================
+       * 7. ExportEngine (Offline WAV, Offline MP3, Video Muxing)
+       * ========================================================= */
+      const ExportEngine = {
+        cancelFlag: false,
+        activeRecorder: null,
+        lastVideoBlob: null,
+        lastVideoExt: 'mp4',
+
+        getVideoMime() {
+          if (typeof MediaRecorder === 'undefined') return null;
+          const list = [
+            { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+            { mime: 'video/mp4', ext: 'mp4' },
+            { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+            { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+            { mime: 'video/webm', ext: 'webm' }
+          ];
+          return list.find((c) => MediaRecorder.isTypeSupported(c.mime)) || null;
+        },
+
+        async renderOfflineBuffer(file, state, onProg) {
+          onProg(10, 'Lendo mídia...');
+          const ab = await file.arrayBuffer();
+          const tmp = new (window.AudioContext || window.webkitAudioContext)();
+          onProg(28, 'Decodificando áudio...');
+          const decoded = await tmp.decodeAudioData(ab.slice(0));
+          tmp.close();
+
+          const tail = (state.reverbOn && state.reverbSend > 0) ? Math.min(2.5, state.reverbDecay * 0.6) : 0.05;
+          const frames = Math.ceil((decoded.duration + tail) * decoded.sampleRate);
+          const off = new OfflineAudioContext(2, frames, decoded.sampleRate);
+
+          const src = off.createBufferSource();
+          src.buffer = decoded;
+          const exportState = { ...state, abProcessed: true };
+          DSPFactory.buildAudioChain(off, src, off.destination, exportState);
+
+          src.start(0);
+          onProg(55, 'Processando DSP offline...');
+          const rendered = await off.startRendering();
+          onProg(88, 'Finalizando...');
+          return rendered;
+        },
+
+        encodeWav(L, R, sr) {
+          const ch = R ? 2 : 1;
+          const len = L.length;
+          const dataSize = len * ch * 2;
+          const buf = new ArrayBuffer(44 + dataSize);
+          const v = new DataView(buf);
+          const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+
+          ws(0, 'RIFF'); v.setUint32(4, 36 + dataSize, true); ws(8, 'WAVE');
+          ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+          v.setUint16(22, ch, true); v.setUint32(24, sr, true);
+          v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true);
+          v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, dataSize, true);
+
+          let o = 44;
+          for (let i = 0; i < len; i++) {
+            const sL = Math.max(-1, Math.min(1, L[i]));
+            v.setInt16(o, sL < 0 ? sL * 0x8000 : sL * 0x7fff, true); o += 2;
+            if (ch === 2) {
+              const sR = Math.max(-1, Math.min(1, R[i]));
+              v.setInt16(o, sR < 0 ? sR * 0x8000 : sR * 0x7fff, true); o += 2;
+            }
+          }
+          return new Blob([buf], { type: 'audio/wav' });
+        },
+
+        encodeMp3(audioBuffer, bitrate, onProg) {
+          return new Promise((resolve, reject) => {
+            if (typeof window.lamejs === 'undefined') {
+              reject(new Error('Codificador MP3 indisponível offline. Use Exportar WAV Estúdio.'));
+              return;
+            }
+            try {
+              const ch = Math.min(2, audioBuffer.numberOfChannels);
+              const enc = new window.lamejs.Mp3Encoder(ch, audioBuffer.sampleRate, bitrate);
+              const to16 = (f) => {
+                const out = new Int16Array(f.length);
+                for (let i = 0; i < f.length; i++) {
+                  const x = Math.max(-1, Math.min(1, f[i]));
+                  out[i] = x < 0 ? x * 0x8000 : x * 0x7fff;
+                }
+                return out;
+              };
+              const L = to16(audioBuffer.getChannelData(0));
+              const R = to16(ch > 1 ? audioBuffer.getChannelData(1) : audioBuffer.getChannelData(0));
+              const chunks = [];
+              const blk = 1152;
+              let i = 0;
+
+              const step = () => {
+                const end = Math.min(L.length, i + blk * 50);
+                for (; i < end; i += blk) {
+                  const b = ch === 2
+                    ? enc.encodeBuffer(L.subarray(i, i + blk), R.subarray(i, i + blk))
+                    : enc.encodeBuffer(L.subarray(i, i + blk));
+                  if (b.length) chunks.push(b);
+                }
+                onProg(Math.min(99, Math.round((i / L.length) * 100)));
+                if (i < L.length) setTimeout(step, 0);
+                else {
+                  const fl = enc.flush();
+                  if (fl.length) chunks.push(fl);
+                  onProg(100);
+                  resolve(new Blob(chunks, { type: 'audio/mp3' }));
+                }
+              };
+              step();
+            } catch (e) { reject(e); }
+          });
+        },
+
+        async shareOrDownload(blob, filename) {
+          try {
+            const file = new File([blob], filename, { type: blob.type });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: filename });
+              return;
+            }
+          } catch (e) { /* fallback download */ }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+        }
+      };
+
+      /* =========================================================
+       * 8. UIController (Motor Tempo Real, Canvas, Eventos)
+       * ========================================================= */
+      const $ = (id) => document.getElementById(id);
+
+      let audioCtx = null;
+      let mediaSource = null;
+      let dspNodes = null;
+      let currentFile = null;
+      let currentFileName = '';
+      let currentIsVideo = false;
+      let currentObjUrl = null;
+      let waveformPeaks = null;
+      let loopA = null;
+      let loopB = null;
+      let loopActive = false;
+      let videoExpanded = false;
+      let eqMathCtx = null;
+      let toastTimer = null;
+
+      const mediaPlayer = $('mediaPlayer');
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0');
+        t.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          t.classList.remove('opacity-100');
+          t.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '00:00.0';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        const d = Math.floor((sec % 1) * 10);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${d}`;
+      }
+
+      async function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+            mediaSource = audioCtx.createMediaElementSource(mediaPlayer);
+            dspNodes = DSPFactory.buildAudioChain(audioCtx, mediaSource, audioCtx.destination, Store.state);
+          }
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+          $('iosAudioBanner').classList.toggle('hidden', audioCtx.state === 'running');
+        } catch (e) {
+          $('iosAudioBanner').classList.remove('hidden');
+        }
+      }
+
+      async function computeWaveform(file) {
+        try {
+          const ab = await file.arrayBuffer();
+          const tmp = new (window.AudioContext || window.webkitAudioContext)();
+          const decoded = await tmp.decodeAudioData(ab.slice(0));
+          tmp.close();
+          const data = decoded.getChannelData(0);
+          const buckets = 140;
+          const step = Math.floor(data.length / buckets) || 1;
+          const peaks = new Float32Array(buckets);
+          for (let i = 0; i < buckets; i++) {
+            let max = 0;
+            const start = i * step;
+            for (let j = 0; j < step; j += 4) {
+              const v = Math.abs(data[start + j] || 0);
+              if (v > max) max = v;
+            }
+            peaks[i] = max;
+          }
+          waveformPeaks = peaks;
+          drawWaveform();
+        } catch (e) {
+          waveformPeaks = null;
+          drawWaveform();
+        }
+      }
+
+      function drawWaveform() {
+        const c = $('waveformCanvas');
+        const rect = c.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        c.width = Math.round(rect.width * dpr);
+        c.height = Math.round(rect.height * dpr);
+        const ctx = c.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const dur = mediaPlayer.duration || 0;
+        const cur = mediaPlayer.currentTime || 0;
+        const progress = dur ? cur / dur : 0;
+
+        // Região Loop A-B
+        if (dur && loopA !== null && loopB !== null && loopB > loopA) {
+          const x1 = (loopA / dur) * W;
+          const x2 = (loopB / dur) * W;
+          ctx.fillStyle = loopActive ? 'rgba(245, 158, 11, 0.22)' : 'rgba(255, 255, 255, 0.08)';
+          ctx.fillRect(x1, 0, x2 - x1, H);
+          ctx.fillStyle = '#F59E0B';
+          ctx.fillRect(x1, 0, 2, H);
+          ctx.fillRect(x2 - 2, 0, 2, H);
+        }
+
+        if (waveformPeaks) {
+          const barW = W / waveformPeaks.length;
+          for (let i = 0; i < waveformPeaks.length; i++) {
+            const x = i * barW;
+            const h = Math.max(3, waveformPeaks[i] * (H * 0.85));
+            const y = (H - h) / 2;
+            const played = (i / waveformPeaks.length) <= progress;
+            ctx.fillStyle = played ? '#38BDF8' : 'rgba(255, 255, 255, 0.22)';
+            ctx.fillRect(x, y, Math.max(1.5, barW - 1.2), h);
+          }
+        }
+
+        // Playhead
+        if (dur) {
+          const px = progress * W;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(px - 1, 0, 2, H);
+        }
+      }
+
+      function loadMedia(file, name, isVideo, persist = true) {
+        if (currentObjUrl) URL.revokeObjectURL(currentObjUrl);
+        currentFile = file;
+        currentFileName = name;
+        currentIsVideo = isVideo;
+        currentObjUrl = URL.createObjectURL(file);
+
+        mediaPlayer.src = currentObjUrl;
+        mediaPlayer.load();
+
+        $('headerFileName').textContent = name;
+        $('waveformEmptyHint').classList.add('hidden');
+        $('videoStageWrap').classList.toggle('hidden', !isVideo);
+
+        loopA = null; loopB = null; loopActive = false;
+        updateLoopUI();
+        computeWaveform(file);
+
+        if (persist) MediaDB.save(file, name, isVideo);
+      }
+
+      function updateLoopUI() {
+        $('loopToggleBtn').textContent = loopActive ? 'LOOP ON' : 'LOOP OFF';
+        $('loopToggleBtn').className = loopActive
+          ? 'px-2 py-0.5 rounded bg-[#F59E0B]/25 text-[9px] font-bold text-[#F59E0B] border border-[#F59E0B]/50'
+          : 'px-2 py-0.5 rounded bg-white/[0.05] text-[9px] font-bold text-slate-400 border border-white/[0.08]';
+        $('loopClearBtn').classList.toggle('hidden', loopA === null && loopB === null);
+        drawWaveform();
+      }
+
+      /* ---------------------------------------------------------
+       * Construção de Componentes Dinâmicos
+       * --------------------------------------------------------- */
+      function buildDynamicUI() {
+        // Factory Presets
+        const fg = $('factoryPresetsGrid');
+        fg.innerHTML = '';
+        FACTORY_PRESETS.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.presetId = p.id;
+          b.className = 'pro-chip rounded-xl p-2.5 text-left active:scale-[0.98]';
+          b.innerHTML = `<div class="text-xs font-bold leading-tight">${p.name}</div><div class="text-[10px] text-slate-400 mt-0.5">${p.desc}</div>`;
+          b.onclick = () => {
+            Store.pushSnapshot();
+            Object.assign(Store.state, JSON.parse(JSON.stringify(p.patch)));
+            Store.state.activePresetId = p.id;
+            Store.notify(false);
+            showToast(`Preset: ${p.name}`);
+          };
+          fg.appendChild(b);
+        });
+
+        // 10 Faders EQ
+        const eg = $('eqFadersGrid');
+        eg.innerHTML = '';
+        CONFIG.EQ_FREQS.forEach((freq, i) => {
+          const col = document.createElement('div');
+          col.className = 'flex flex-col items-center gap-1';
+          col.innerHTML = `
+            <span id="eqVal_${i}" class="text-[9px] tabular text-slate-300">0</span>
+            <div class="eq-fader-slot">
+              <input id="eqSl_${i}" type="range" min="-12" max="12" step="0.5" value="0" data-default="0" class="eq-v-slider" />
+            </div>
+            <span class="text-[9px] tabular text-slate-500">${CONFIG.EQ_LABELS[i]}</span>
+          `;
+          eg.appendChild(col);
+
+          const sl = col.querySelector(`#eqSl_${i}`);
+          bindDoubleTapReset(sl, () => {
+            Store.pushSnapshot();
+            Store.state.eq[i] = 0;
+            Store.notify(false);
+            showToast(`${CONFIG.EQ_LABELS[i]} Hz zerado`);
+          });
+          sl.addEventListener('pointerdown', () => Store.pushSnapshot());
+          sl.addEventListener('input', () => {
+            Store.state.eq[i] = parseFloat(sl.value);
+            Store.notify(false);
+          });
+        });
+
+        // Quick Comp Presets
+        const cp = $('compPresetsRow');
+        cp.innerHTML = '';
+        COMP_QUICK_PRESETS.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pro-chip rounded-lg py-1.5 px-2 text-[10px] font-bold text-slate-200 active:scale-95';
+          b.textContent = p.name;
+          b.onclick = () => {
+            Store.pushSnapshot();
+            Store.state.compModel = p.model;
+            Store.state.compThresh = p.threshold;
+            Store.state.compRatio = p.ratio;
+            Store.state.compAttack = p.attack;
+            Store.state.compRelease = p.release;
+            Store.state.compKnee = p.knee;
+            Store.state.compOn = true;
+            Store.notify(false);
+            showToast(`Compressor: ${p.name}`);
+          };
+          cp.appendChild(b);
+        });
+
+        // Quick Reverb Presets
+        const rp = $('reverbPresetsRow');
+        rp.innerHTML = '';
+        REVERB_QUICK_PRESETS.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pro-chip rounded-lg py-1.5 px-2 text-[10px] font-bold text-slate-200 active:scale-95';
+          b.textContent = p.name;
+          b.onclick = () => {
+            Store.pushSnapshot();
+            Store.state.reverbModel = p.model;
+            Store.state.reverbSend = p.send;
+            Store.state.reverbPreDelay = p.preDelay;
+            Store.state.reverbDecay = p.decay;
+            Store.state.reverbHpf = p.hpf;
+            Store.state.reverbDamp = p.damp;
+            Store.state.reverbOn = true;
+            Store.notify(false);
+            showToast(`Reverb: ${p.name}`);
+          };
+          rp.appendChild(b);
+        });
+      }
+
+      function renderCustomPresets() {
+        const wrap = $('customPresetsWrap');
+        const list = $('customPresetsList');
+        if (!Store.customPresets.length) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        list.innerHTML = '';
+        Store.customPresets.forEach((p) => {
+          const pill = document.createElement('div');
+          pill.className = `pro-chip rounded-lg px-2.5 py-1 flex items-center gap-2 text-[11px] font-semibold ${Store.state.activePresetId === p.id ? 'active-cyan' : 'text-slate-200'}`;
+          pill.innerHTML = `<button type="button" class="load-cp">${p.name}</button><button type="button" class="del-cp text-slate-500 hover:text-red-400">×</button>`;
+          pill.querySelector('.load-cp').onclick = () => {
+            Store.pushSnapshot();
+            Object.assign(Store.state, JSON.parse(JSON.stringify(p.patch)));
+            Store.state.activePresetId = p.id;
+            Store.notify(false);
+            showToast(`Carregado: ${p.name}`);
+          };
+          pill.querySelector('.del-cp').onclick = () => {
+            Store.deleteCustomPreset(p.id);
+            showToast('Preset removido');
+          };
+          list.appendChild(pill);
+        });
+      }
+
+      /* ---------------------------------------------------------
+       * Toque Duplo Universal para Resetar Sliders
+       * --------------------------------------------------------- */
+      function bindDoubleTapReset(el, onReset) {
+        let lastTap = 0;
+        el.addEventListener('touchend', (e) => {
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            e.preventDefault();
+            onReset();
+          }
+          lastTap = now;
+        });
+        el.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          onReset();
+        });
+      }
+
+      /* ---------------------------------------------------------
+       * Sincronização da UI com o Estado
+       * --------------------------------------------------------- */
+      function syncUI(s) {
+        // Undo / Redo
+        $('undoBtn').disabled = Store.undoStack.length === 0;
+        $('redoBtn').disabled = Store.redoStack.length === 0;
+
+        // A/B
+        const ab = $('abBtn');
+        ab.textContent = s.abProcessed ? 'PROCESSADO' : 'ORIGINAL';
+        ab.className = s.abProcessed
+          ? 'h-8 px-2.5 rounded-lg text-[10px] font-bold tracking-wide uppercase border transition active:scale-95 bg-[#38BDF8]/15 border-[#38BDF8]/50 text-[#38BDF8]'
+          : 'h-8 px-2.5 rounded-lg text-[10px] font-bold tracking-wide uppercase border transition active:scale-95 bg-[#F59E0B]/15 border-[#F59E0B]/50 text-[#F59E0B]';
+
+        // Presets
+        $('factoryPresetsGrid').querySelectorAll('[data-preset-id]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.presetId === s.activePresetId);
+        });
+        renderCustomPresets();
+
+        // Tom
+        $('slBody').value = s.body; $('valBody').textContent = `${s.body}%`;
+        $('slCalor').value = s.calor; $('valCalor').textContent = `${s.calor}%`;
+        $('slAir').value = s.air; $('valAir').textContent = `${s.air}%`;
+        $('slInputTrim').value = s.inputTrim;
+        $('valInputTrim').textContent = `${s.inputTrim > 0 ? '+' : ''}${Number(s.inputTrim).toFixed(1)} dB`;
+
+        // EQ
+        $('swEq').checked = s.eqOn;
+        $('swHpf').checked = s.hpfOn;
+        $('slHpfFreq').value = s.hpfFreq;
+        $('valHpfFreq').textContent = `${s.hpfFreq} Hz`;
+        document.querySelectorAll('[data-hpf-slope]').forEach((b) => {
+          const act = Number(b.dataset.hpfSlope) === s.hpfSlope;
+          b.classList.toggle('active', act);
+          b.classList.toggle('text-slate-400', !act);
+        });
+        s.eq.forEach((g, i) => {
+          const sl = $(`eqSl_${i}`);
+          const vl = $(`eqVal_${i}`);
+          if (sl) sl.value = g;
+          if (vl) vl.textContent = g > 0 ? `+${g}` : `${g}`;
+        });
+
+        // Comp
+        $('swComp').checked = s.compOn;
+        $('swAutoMakeup').checked = s.autoMakeup;
+        document.querySelectorAll('[data-comp-model]').forEach((b) => {
+          const act = b.dataset.compModel === s.compModel;
+          b.classList.toggle('active', act);
+          b.classList.toggle('text-slate-400', !act);
+        });
+        $('compModelDesc').textContent = COMP_MODELS[s.compModel].desc;
+        $('slCompThresh').value = s.compThresh; $('valCompThresh').textContent = `${s.compThresh} dB`;
+        $('slCompRatio').value = s.compRatio; $('valCompRatio').textContent = `${Number(s.compRatio).toFixed(1)}:1`;
+        $('slCompAttack').value = s.compAttack; $('valCompAttack').textContent = `${s.compAttack} ms`;
+        $('slCompRelease').value = s.compRelease; $('valCompRelease').textContent = `${s.compRelease} ms`;
+        $('slCompKnee').value = s.compKnee; $('valCompKnee').textContent = `${s.compKnee} dB`;
+        $('slCompMakeup').value = s.compMakeup; $('valCompMakeup').textContent = `${Number(s.compMakeup).toFixed(1)} dB`;
+
+        // Reverb
+        $('swReverb').checked = s.reverbOn;
+        document.querySelectorAll('[data-rev-model]').forEach((b) => {
+          const act = b.dataset.revModel === s.reverbModel;
+          b.classList.toggle('active', act);
+          b.classList.toggle('text-slate-400', !act);
+        });
+        $('slRevSend').value = s.reverbSend; $('valRevSend').textContent = `${s.reverbSend}%`;
+        $('slRevPre').value = s.reverbPreDelay; $('valRevPre').textContent = `${s.reverbPreDelay} ms`;
+        $('slRevDecay').value = s.reverbDecay; $('valRevDecay').textContent = `${Number(s.reverbDecay).toFixed(1)} s`;
+        $('slRevHpf').value = s.reverbHpf; $('valRevHpf').textContent = `${s.reverbHpf} Hz`;
+        $('slRevDamp').value = s.reverbDamp; $('valRevDamp').textContent = `${(s.reverbDamp / 1000).toFixed(1)} kHz`;
+        $('slRevWidth').value = s.reverbWidth; $('valRevWidth').textContent = `${s.reverbWidth}%`;
+
+        $('revFlowLabel').textContent = s.reverbOn ? `Aux Send ${s.reverbSend}%` : 'Aux Desligado';
+        $('revFlowLine1').style.opacity = s.reverbOn ? Math.max(0.2, s.reverbSend / 100) : 0.1;
+        $('revFlowLine2').style.opacity = s.reverbOn ? Math.max(0.2, s.reverbSend / 100) : 0.1;
+
+        // Master
+        $('slMasterDb').value = s.masterDb;
+        $('valMasterDb').textContent = `${s.masterDb > 0 ? '+' : ''}${Number(s.masterDb).toFixed(1)} dB`;
+        $('swLimiter').checked = s.limiterOn;
+        document.querySelectorAll('[data-mp3-br]').forEach((b) => {
+          const act = Number(b.dataset.mp3Br) === s.mp3Bitrate;
+          b.classList.toggle('active', act);
+          b.classList.toggle('text-slate-400', !act);
+        });
+
+        // Aplica no motor DSP se ativo
+        if (audioCtx && dspNodes) {
+          DSPFactory.applyParams(audioCtx, dspNodes, s, false);
+        }
+      }
+
+      /* ---------------------------------------------------------
+       * Loop de Animação: Medidores Stereo L/R, LUFS, GR, FFT + EQ
+       * --------------------------------------------------------- */
+      const bufL = new Float32Array(512);
+      const bufR = new Float32Array(512);
+      const fftData = new Uint8Array(1024);
+      let lufsSmooth = -60;
+
+      function renderLoop() {
+        // Loop A-B automático
+        if (loopActive && loopA !== null && loopB !== null && loopB > loopA && !mediaPlayer.paused) {
+          if (mediaPlayer.currentTime >= loopB || mediaPlayer.currentTime < loopA) {
+            mediaPlayer.currentTime = loopA;
+          }
+        }
+
+        // Atualiza Waveform durante playback
+        if (!mediaPlayer.paused) {
+          $('timeCurrent').textContent = fmtTime(mediaPlayer.currentTime);
+          drawWaveform();
+        }
+
+        // Medidores DSP em tempo real
+        if (audioCtx && dspNodes && audioCtx.state === 'running') {
+          dspNodes.analyserL.getFloatTimeDomainData(bufL);
+          dspNodes.analyserR.getFloatTimeDomainData(bufR);
+
+          let pL = 0, pR = 0, sqSum = 0;
+          for (let i = 0; i < bufL.length; i++) {
+            const aL = Math.abs(bufL[i]);
+            const aR = Math.abs(bufR[i]);
+            if (aL > pL) pL = aL;
+            if (aR > pR) pR = aR;
+            sqSum += aL * aL + aR * aR;
+          }
+          const dbL = pL > 1e-5 ? 20 * Math.log10(pL) : -60;
+          const dbR = pR > 1e-5 ? 20 * Math.log10(pR) : -60;
+          const maxDb = Math.max(dbL, dbR);
+          const rms = Math.sqrt(sqSum / (bufL.length * 2));
+          const rmsDb = rms > 1e-5 ? 20 * Math.log10(rms) : -60;
+          lufsSmooth = lufsSmooth * 0.92 + (rmsDb - 0.7) * 0.08;
+
+          $('meterL').style.width = `${Math.max(0, Math.min(100, ((dbL + 48) / 48) * 100))}%`;
+          $('meterR').style.width = `${Math.max(0, Math.min(100, ((dbR + 48) / 48) * 100))}%`;
+          $('dockPeakDb').textContent = maxDb <= -58 ? '-∞ dB' : `${maxDb.toFixed(1)} dB`;
+
+          const clip = maxDb > -0.3;
+          $('dockClipLed').className = clip
+            ? 'px-1 rounded text-[8px] font-bold bg-[#EF4444] text-white'
+            : 'px-1 rounded text-[8px] font-bold bg-white/5 text-slate-600';
+
+          $('valMasterLufs').textContent = lufsSmooth <= -55 ? '-∞ LUFS' : `${lufsSmooth.toFixed(1)} LUFS`;
+
+          // GR Compressor & Limiter
+          const cGr = dspNodes.comp.reduction || 0;
+          $('valCompGr').textContent = `${cGr.toFixed(1)} dB`;
+          $('barCompGr').style.width = `${Math.min(100, (Math.abs(cGr) / 24) * 100)}%`;
+
+          const lGr = dspNodes.limiter.reduction || 0;
+          $('valLimGr').textContent = `${lGr.toFixed(1)} dB`;
+          $('barLimGr').style.width = `${Math.min(100, (Math.abs(lGr) / 12) * 100)}%`;
+        }
+
+        // Desenha FFT + Curva EQ se a aba EQ estiver ativa
+        if ($('view-eq').classList.contains('active')) {
+          drawEqAndSpectrum();
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      function drawEqAndSpectrum() {
+        const c = $('eqSpectrumCanvas');
+        const rect = c.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        if (c.width !== Math.round(rect.width * dpr) || c.height !== Math.round(rect.height * dpr)) {
+          c.width = Math.round(rect.width * dpr);
+          c.height = Math.round(rect.height * dpr);
+        }
+        const ctx = c.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Grade
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+        [-12, -6, 0, 6, 12].forEach((db) => {
+          const y = H * 0.5 - (db / 14) * (H * 0.5);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        });
+
+        // 1. Espectro FFT em tempo real (se tocando)
+        if (dspNodes && dspNodes.fftAnalyser && audioCtx && audioCtx.state === 'running') {
+          dspNodes.fftAnalyser.getByteFrequencyData(fftData);
+          const sr = audioCtx.sampleRate;
+          const minLog = Math.log10(20);
+          const maxLog = Math.log10(20000);
+
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          for (let i = 1; i < fftData.length; i++) {
+            const freq = (i * sr) / (fftData.length * 2);
+            if (freq < 20 || freq > 20000) continue;
+            const x = ((Math.log10(freq) - minLog) / (maxLog - minLog)) * W;
+            const y = H - (fftData[i] / 255) * (H * 0.88);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(W, H);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+          ctx.fill();
+        }
+
+        // 2. Curva Matemática Combinada do EQ + HPF
+        let h1, h2, bands;
+        const s = Store.state;
+        if (dspNodes) {
+          h1 = dspNodes.hpf1; h2 = dspNodes.hpf2; bands = dspNodes.eqBands;
+        } else {
+          if (!eqMathCtx) eqMathCtx = new OfflineAudioContext(1, 1, 44100);
+          h1 = eqMathCtx.createBiquadFilter(); h1.type = 'highpass'; h1.frequency.value = (s.eqOn && s.hpfOn) ? s.hpfFreq : 10;
+          h2 = eqMathCtx.createBiquadFilter(); h2.type = 'highpass'; h2.frequency.value = (s.eqOn && s.hpfOn && s.hpfSlope === 24) ? s.hpfFreq : 10;
+          bands = CONFIG.EQ_FREQS.map((f, i) => {
+            const b = eqMathCtx.createBiquadFilter();
+            b.type = 'peaking'; b.frequency.value = f; b.Q.value = 1.4; b.gain.value = s.eqOn ? s.eq[i] : 0;
+            return b;
+          });
+        }
+
+        const pts = 140;
+        const freqs = new Float32Array(pts);
+        const minL = Math.log10(20), maxL = Math.log10(20000);
+        for (let i = 0; i < pts; i++) freqs[i] = Math.pow(10, minL + (i / (pts - 1)) * (maxL - minL));
+
+        const total = new Float32Array(pts).fill(1);
+        const mag = new Float32Array(pts), ph = new Float32Array(pts);
+        [h1, h2, ...bands].forEach((node) => {
+          node.getFrequencyResponse(freqs, mag, ph);
+          for (let i = 0; i < pts; i++) total[i] *= mag[i];
+        });
+
+        ctx.beginPath();
+        for (let i = 0; i < pts; i++) {
+          const x = (i / (pts - 1)) * W;
+          const db = Math.max(-14, Math.min(14, 20 * Math.log10(Math.max(1e-4, total[i]))));
+          const y = H * 0.5 - (db / 14) * (H * 0.5);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = s.eqOn ? '#38BDF8' : '#475569';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.font = '9px monospace';
+        ctx.fillText('+12 dB', 6, 12);
+        ctx.fillText('0 dB', 6, H * 0.5 - 3);
+        ctx.fillText('-12 dB', 6, H - 5);
+        ctx.restore();
+      }
+
+      /* ---------------------------------------------------------
+       * Binding de Eventos
+       * --------------------------------------------------------- */
+      function bindEvents() {
+        // Navegação por Abas
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach((b) => {
+              const act = b === btn;
+              b.classList.toggle('active', act);
+              b.classList.toggle('text-[#F59E0B]', act);
+              b.classList.toggle('text-slate-400', !act);
+            });
+            document.querySelectorAll('.tab-view').forEach((v) => {
+              v.classList.toggle('active', v.id === `view-${target}`);
+            });
+          });
+        });
+
+        // Header: Undo / Redo / A-B / Sheet
+        $('undoBtn').onclick = () => { if (Store.undo()) showToast('Desfeito'); };
+        $('redoBtn').onclick = () => { if (Store.redo()) showToast('Refeito'); };
+        $('abBtn').onclick = async () => {
+          await ensureAudio();
+          Store.state.abProcessed = !Store.state.abProcessed;
+          Store.notify(false);
+        };
+        $('unlockAudioBtn').onclick = () => ensureAudio();
+
+        const openSheet = () => $('projectSheet').classList.add('open');
+        const closeSheet = () => $('projectSheet').classList.remove('open');
+        $('openSheetBtn').onclick = openSheet;
+        $('closeSheetBtn').onclick = closeSheet;
+        $('projectSheet').addEventListener('click', (e) => { if (e.target === $('projectSheet')) closeSheet(); });
+
+        $('saveCustomPresetQuickBtn').onclick = () => { openSheet(); setTimeout(() => $('customPresetNameInput').focus(), 250); };
+        $('savePresetConfirmBtn').onclick = () => {
+          const inp = $('customPresetNameInput');
+          if (Store.saveCustomPreset(inp.value)) {
+            inp.value = '';
+            closeSheet();
+            showToast('Preset salvo!');
+          } else {
+            showToast('Digite um nome para o preset.');
+          }
+        };
+
+        $('sheetImportBtn').onclick = () => { closeSheet(); $('fileInput').click(); };
+        $('sheetDemoBtn').onclick = () => { closeSheet(); $('demoBtn').click(); };
+        $('sheetResetBtn').onclick = () => {
+          Store.pushSnapshot();
+          Store.state = createDefaultState();
+          Store.notify(false);
+          closeSheet();
+          showToast('Ajustes resetados');
+        };
+        $('sheetClearDbBtn').onclick = async () => {
+          await MediaDB.clear();
+          localStorage.removeItem(CONFIG.STORAGE_KEY);
+          closeSheet();
+          showToast('Cache limpo');
+        };
+        $('downloadSwBtn').onclick = () => {
+          PWAManager.downloadServiceWorker();
+          showToast('sw.js baixado! Coloque na mesma pasta do index.html.');
+        };
+
+        // Importar & Demo
+        $('fileInput').addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const isVid = f.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(f.name);
+          loadMedia(f, f.name, isVid, true);
+          showToast(`Carregado: ${f.name}`);
+        });
+
+        $('demoBtn').onclick = async () => {
+          const blob = DemoSynthesizer.createWavBlob();
+          loadMedia(blob, 'Demo Violão Estúdio.wav', false, true);
+          await ensureAudio();
+          mediaPlayer.play().catch(() => {});
+          showToast('Demo de Violão carregado!');
+        };
+
+        // Preview Vídeo Expandir/Minimizar
+        $('toggleVideoSizeBtn').onclick = () => {
+          videoExpanded = !videoExpanded;
+          $('videoStageWrap').style.height = videoExpanded ? '260px' : '148px';
+          $('toggleVideoSizeBtn').textContent = videoExpanded ? 'Minimizar' : 'Expandir';
+        };
+
+        // Transporte
+        $('playBtn').onclick = async () => {
+          if (!currentFile) { showToast('Importe uma mídia ou toque em Demo'); return; }
+          await ensureAudio();
+          if (mediaPlayer.paused) await mediaPlayer.play();
+          else mediaPlayer.pause();
+        };
+        mediaPlayer.addEventListener('play', () => {
+          $('playIcon').classList.add('hidden');
+          $('pauseIcon').classList.remove('hidden');
+        });
+        mediaPlayer.addEventListener('pause', () => {
+          $('playIcon').classList.remove('hidden');
+          $('pauseIcon').classList.add('hidden');
+        });
+        mediaPlayer.addEventListener('loadedmetadata', () => {
+          $('timeTotal').textContent = fmtTime(mediaPlayer.duration);
+          drawWaveform();
+        });
+        $('rew5Btn').onclick = () => { mediaPlayer.currentTime = Math.max(0, mediaPlayer.currentTime - 5); drawWaveform(); };
+        $('fwd5Btn').onclick = () => { mediaPlayer.currentTime = Math.min(mediaPlayer.duration || 0, mediaPlayer.currentTime + 5); drawWaveform(); };
+
+        // Scrub na Waveform por toque/mouse
+        const wfBox = $('waveformBox');
+        const scrubTo = (clientX) => {
+          if (!mediaPlayer.duration) return;
+          const rect = wfBox.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          mediaPlayer.currentTime = ratio * mediaPlayer.duration;
+          $('timeCurrent').textContent = fmtTime(mediaPlayer.currentTime);
+          drawWaveform();
+        };
+        let scrubbing = false;
+        wfBox.addEventListener('pointerdown', (e) => { scrubbing = true; wfBox.setPointerCapture(e.pointerId); scrubTo(e.clientX); });
+        wfBox.addEventListener('pointermove', (e) => { if (scrubbing) scrubTo(e.clientX); });
+        wfBox.addEventListener('pointerup', () => { scrubbing = false; });
+
+        // Loop A-B
+        $('loopSetABtn').onclick = () => {
+          if (!mediaPlayer.duration) return;
+          loopA = mediaPlayer.currentTime;
+          if (loopB !== null && loopB <= loopA) loopB = Math.min(mediaPlayer.duration, loopA + 2);
+          updateLoopUI();
+          showToast(`Ponto A: ${fmtTime(loopA)}`);
+        };
+        $('loopSetBBtn').onclick = () => {
+          if (!mediaPlayer.duration) return;
+          loopB = mediaPlayer.currentTime;
+          if (loopA === null || loopA >= loopB) loopA = Math.max(0, loopB - 2);
+          loopActive = true;
+          updateLoopUI();
+          showToast(`Loop A-B ativo`);
+        };
+        $('loopToggleBtn').onclick = () => {
+          if (loopA === null || loopB === null) { showToast('Defina os pontos A e B primeiro'); return; }
+          loopActive = !loopActive;
+          updateLoopUI();
+        };
+        $('loopClearBtn').onclick = () => { loopA = null; loopB = null; loopActive = false; updateLoopUI(); };
+
+        // Helper para Sliders com Undo + Toque Duplo Reset
+        const bindSlider = (id, key, isFloat = false) => {
+          const el = $(id);
+          el.addEventListener('pointerdown', () => Store.pushSnapshot());
+          el.addEventListener('input', () => {
+            Store.state[key] = isFloat ? parseFloat(el.value) : parseInt(el.value, 10);
+            Store.notify(false);
+          });
+          bindDoubleTapReset(el, () => {
+            const def = isFloat ? parseFloat(el.dataset.default) : parseInt(el.dataset.default, 10);
+            Store.pushSnapshot();
+            Store.state[key] = def;
+            Store.notify(false);
+            showToast('Valor restaurado');
+          });
+        };
+
+        bindSlider('slBody', 'body');
+        bindSlider('slCalor', 'calor');
+        bindSlider('slAir', 'air');
+        bindSlider('slInputTrim', 'inputTrim', true);
+        bindSlider('slHpfFreq', 'hpfFreq');
+        bindSlider('slCompThresh', 'compThresh', true);
+        bindSlider('slCompRatio', 'compRatio', true);
+        bindSlider('slCompAttack', 'compAttack');
+        bindSlider('slCompRelease', 'compRelease');
+        bindSlider('slCompKnee', 'compKnee');
+        bindSlider('slCompMakeup', 'compMakeup', true);
+        bindSlider('slRevSend', 'reverbSend');
+        bindSlider('slRevPre', 'reverbPreDelay');
+        bindSlider('slRevDecay', 'reverbDecay', true);
+        bindSlider('slRevHpf', 'reverbHpf');
+        bindSlider('slRevDamp', 'reverbDamp');
+        bindSlider('slRevWidth', 'reverbWidth');
+        bindSlider('slMasterDb', 'masterDb', true);
+
+        // Switches
+        const bindSwitch = (id, key) => {
+          $(id).addEventListener('change', (e) => {
+            Store.pushSnapshot();
+            Store.state[key] = e.target.checked;
+            Store.notify(false);
+          });
+        };
+        bindSwitch('swEq', 'eqOn');
+        bindSwitch('swHpf', 'hpfOn');
+        bindSwitch('swComp', 'compOn');
+        bindSwitch('swAutoMakeup', 'autoMakeup');
+        bindSwitch('swReverb', 'reverbOn');
+        bindSwitch('swLimiter', 'limiterOn');
+
+        // Reset EQ
+        $('resetEqBtn').onclick = () => {
+          Store.pushSnapshot();
+          Store.state.eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+          Store.notify(false);
+          showToast('EQ zerado');
+        };
+
+        // HPF Slope
+        document.querySelectorAll('[data-hpf-slope]').forEach((b) => {
+          b.onclick = () => {
+            Store.pushSnapshot();
+            Store.state.hpfSlope = Number(b.dataset.hpfSlope);
+            Store.notify(false);
+          };
+        });
+
+        // Comp Models
+        document.querySelectorAll('[data-comp-model]').forEach((b) => {
+          b.onclick = () => {
+            const m = COMP_MODELS[b.dataset.compModel];
+            Store.pushSnapshot();
+            Store.state.compModel = b.dataset.compModel;
+            Store.state.compAttack = m.attack;
+            Store.state.compRelease = m.release;
+            Store.state.compKnee = m.knee;
+            Store.state.compRatio = m.ratio;
+            Store.state.compThresh = m.threshold;
+            Store.notify(false);
+          };
+        });
+
+        // Reverb Models
+        document.querySelectorAll('[data-rev-model]').forEach((b) => {
+          b.onclick = () => {
+            const r = REVERB_MODELS[b.dataset.revModel];
+            Store.pushSnapshot();
+            Store.state.reverbModel = b.dataset.revModel;
+            Store.state.reverbDecay = r.duration;
+            Store.state.reverbPreDelay = r.preDelay;
+            Store.state.reverbDamp = r.damp;
+            Store.notify(false);
+          };
+        });
+
+        // MP3 Bitrate
+        document.querySelectorAll('[data-mp3-br]').forEach((b) => {
+          b.onclick = () => {
+            Store.state.mp3Bitrate = Number(b.dataset.mp3Br);
+            Store.notify(false);
+          };
+        });
+
+        /* -------------------------------------------------------
+         * Exportação WAV Offline
+         * ------------------------------------------------------- */
+        $('btnExportWav').onclick = async () => {
+          if (!currentFile) { showToast('Carregue uma mídia primeiro'); return; }
+          const btn = $('btnExportWav');
+          btn.disabled = true;
+          $('wavProgWrap').classList.remove('hidden');
+          try {
+            const rendered = await ExportEngine.renderOfflineBuffer(currentFile, Store.state, (p, t) => {
+              $('wavProgPct').textContent = `${p}%`;
+              $('wavProgBar').style.width = `${p}%`;
+              $('wavProgText').textContent = t;
+            });
+            const blob = ExportEngine.encodeWav(
+              rendered.getChannelData(0),
+              rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : rendered.getChannelData(0),
+              rendered.sampleRate
+            );
+            const base = (currentFileName || 'audio').replace(/\.[^.]+$/, '');
+            $('wavProgPct').textContent = '100%';
+            $('wavProgBar').style.width = '100%';
+            $('wavProgText').textContent = 'WAV pronto!';
+            await ExportEngine.shareOrDownload(blob, `${base}_master.wav`);
+            showToast('WAV exportado!');
+          } catch (e) {
+            showToast(e.message || 'Erro ao exportar WAV');
+          } finally {
+            btn.disabled = false;
+          }
+        };
+
+        /* -------------------------------------------------------
+         * Exportação MP3 Offline
+         * ------------------------------------------------------- */
+        $('btnExportMp3').onclick = async () => {
+          if (!currentFile) { showToast('Carregue uma mídia primeiro'); return; }
+          const btn = $('btnExportMp3');
+          btn.disabled = true;
+          $('mp3ProgWrap').classList.remove('hidden');
+          try {
+            const rendered = await ExportEngine.renderOfflineBuffer(currentFile, Store.state, (p, t) => {
+              const hp = Math.round(p * 0.5);
+              $('mp3ProgPct').textContent = `${hp}%`;
+              $('mp3ProgBar').style.width = `${hp}%`;
+              $('mp3ProgText').textContent = t;
+            });
+            $('mp3ProgText').textContent = `Codificando MP3 ${Store.state.mp3Bitrate}k...`;
+            const blob = await ExportEngine.encodeMp3(rendered, Store.state.mp3Bitrate, (p) => {
+              const tp = 50 + Math.round(p * 0.5);
+              $('mp3ProgPct').textContent = `${tp}%`;
+              $('mp3ProgBar').style.width = `${tp}%`;
+            });
+            const base = (currentFileName || 'audio').replace(/\.[^.]+$/, '');
+            $('mp3ProgText').textContent = 'MP3 pronto!';
+            await ExportEngine.shareOrDownload(blob, `${base}_master.mp3`);
+            showToast('MP3 exportado!');
+          } catch (e) {
+            showToast(e.message || 'MP3 indisponível offline. Use WAV.');
+          } finally {
+            btn.disabled = false;
+          }
+        };
+
+        /* -------------------------------------------------------
+         * Exportação de Vídeo (Offline Audio + Canvas/MediaRecorder)
+         * ------------------------------------------------------- */
+        $('btnExportVideo').onclick = async () => {
+          if (!currentFile) { showToast('Carregue um vídeo/áudio primeiro'); return; }
+          const mimeInfo = ExportEngine.getVideoMime();
+          if (!mimeInfo) { showToast('Gravação de vídeo não suportada neste navegador'); return; }
+
+          ExportEngine.cancelFlag = false;
+          ExportEngine.lastVideoBlob = null;
+          $('btnExportVideo').disabled = true;
+          $('btnCancelVideo').disabled = false;
+          $('btnShareVideo').classList.add('hidden');
+          $('btnShareVideo').disabled = true;
+          $('videoProgWrap').classList.remove('hidden');
+
+          try {
+            // 1. Renderiza áudio offline com 100% de fidelidade
+            const renderedAudio = await ExportEngine.renderOfflineBuffer(currentFile, Store.state, (p, t) => {
+              const sp = Math.round(p * 0.35);
+              $('videoProgPct').textContent = `${sp}%`;
+              $('videoProgBar').style.width = `${sp}%`;
+              $('videoProgText').textContent = `Áudio: ${t}`;
+            });
+            if (ExportEngine.cancelFlag) throw new Error('Cancelado');
+
+            // 2. Recombina com vídeo original via Canvas + AudioContext Stream
+            const muxCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const bufSrc = muxCtx.createBufferSource();
+            bufSrc.buffer = renderedAudio;
+            const streamDest = muxCtx.createMediaStreamDestination();
+            bufSrc.connect(streamDest);
+
+            const canvas = document.createElement('canvas');
+            const w = (currentIsVideo && mediaPlayer.videoWidth) ? mediaPlayer.videoWidth : 720;
+            const h = (currentIsVideo && mediaPlayer.videoHeight) ? mediaPlayer.videoHeight : 720;
+            canvas.width = w;
+            canvas.height = h;
+            const c2d = canvas.getContext('2d');
+
+            const vStream = canvas.captureStream(30);
+            const combined = new MediaStream([
+              ...vStream.getVideoTracks(),
+              ...streamDest.stream.getAudioTracks()
+            ]);
+
+            const chunks = [];
+            const rec = new MediaRecorder(combined, {
+              mimeType: mimeInfo.mime,
+              videoBitsPerSecond: 4500000,
+              audioBitsPerSecond: 192000
+            });
+            ExportEngine.activeRecorder = rec;
+            rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+
+            const donePromise = new Promise((resolve) => {
+              rec.onstop = () => {
+                muxCtx.close().catch(() => {});
+                resolve();
+              };
+            });
+
+            // Reproduz o vídeo mudo para capturar frames em sincronia com o áudio já masterizado
+            const prevMuted = mediaPlayer.muted;
+            mediaPlayer.pause();
+            mediaPlayer.muted = true;
+            mediaPlayer.currentTime = 0;
+
+            $('videoProgText').textContent = 'Gravando vídeo masterizado...';
+            rec.start(250);
+            bufSrc.start(0);
+            await mediaPlayer.play();
+
+            const drawLoop = () => {
+              if (ExportEngine.cancelFlag || rec.state !== 'recording') return;
+              if (currentIsVideo) {
+                c2d.drawImage(mediaPlayer, 0, 0, w, h);
+              } else {
+                c2d.fillStyle = '#0A0B0F';
+                c2d.fillRect(0, 0, w, h);
+                c2d.fillStyle = '#F59E0B';
+                c2d.font = 'bold 30px -apple-system, sans-serif';
+                c2d.textAlign = 'center';
+                c2d.fillText('Studio Audio', w / 2, h / 2 - 12);
+                c2d.fillStyle = '#94A3B8';
+                c2d.font = '18px monospace';
+                c2d.fillText(currentFileName, w / 2, h / 2 + 24);
+              }
+              const prog = mediaPlayer.duration ? (mediaPlayer.currentTime / mediaPlayer.duration) : 0;
+              const pct = 35 + Math.min(64, Math.round(prog * 64));
+              $('videoProgPct').textContent = `${pct}%`;
+              $('videoProgBar').style.width = `${pct}%`;
+
+              if (!mediaPlayer.ended && !mediaPlayer.paused) requestAnimationFrame(drawLoop);
+            };
+            requestAnimationFrame(drawLoop);
+
+            await new Promise((resolve) => {
+              const onEnd = () => { mediaPlayer.removeEventListener('ended', onEnd); resolve(); };
+              mediaPlayer.addEventListener('ended', onEnd);
+              const checkCancel = setInterval(() => {
+                if (ExportEngine.cancelFlag) { clearInterval(checkCancel); resolve(); }
+              }, 120);
+            });
+
+            mediaPlayer.pause();
+            mediaPlayer.muted = prevMuted;
+            try { bufSrc.stop(); } catch (e) {}
+            if (rec.state === 'recording') rec.stop();
+            await donePromise;
+
+            if (ExportEngine.cancelFlag) {
+              $('videoProgText').textContent = 'Renderização cancelada.';
+              showToast('Exportação cancelada');
+            } else {
+              ExportEngine.lastVideoBlob = new Blob(chunks, { type: mimeInfo.mime });
+              ExportEngine.lastVideoExt = mimeInfo.ext;
+              $('videoProgPct').textContent = '100%';
+              $('videoProgBar').style.width = '100%';
+              $('videoProgText').textContent = `Vídeo pronto (.${mimeInfo.ext.toUpperCase()})!`;
+              $('btnShareVideo').classList.remove('hidden');
+              $('btnShareVideo').disabled = false;
+              showToast('Vídeo pronto para salvar no iPhone!');
+            }
+          } catch (e) {
+            if (!ExportEngine.cancelFlag) showToast(e.message || 'Erro ao gerar vídeo');
+          } finally {
+            $('btnExportVideo').disabled = false;
+            $('btnCancelVideo').disabled = true;
+          }
+        };
+
+        $('btnCancelVideo').onclick = () => {
+          ExportEngine.cancelFlag = true;
+          mediaPlayer.pause();
+          if (ExportEngine.activeRecorder && ExportEngine.activeRecorder.state === 'recording') {
+            ExportEngine.activeRecorder.stop();
+          }
+        };
+
+        $('btnShareVideo').onclick = () => {
+          if (!ExportEngine.lastVideoBlob) return;
+          const base = (currentFileName || 'video').replace(/\.[^.]+$/, '');
+          ExportEngine.shareOrDownload(ExportEngine.lastVideoBlob, `${base}_master.${ExportEngine.lastVideoExt}`);
+        };
+      }
+
+      /* ---------------------------------------------------------
+       * Inicialização Geral
+       * --------------------------------------------------------- */
+      async function bootstrap() {
+        PWAManager.init();
+        Store.init();
+        buildDynamicUI();
+        bindEvents();
+        Store.subscribe(syncUI);
+        syncUI(Store.state);
+
+        const mime = ExportEngine.getVideoMime();
+        $('videoCodecBadge').textContent = mime ? mime.ext.toUpperCase() : 'N/A';
+
+        // Restaura última mídia do IndexedDB
+        const saved = await MediaDB.load();
+        if (saved && saved.file) {
+          loadMedia(saved.file, saved.name, saved.isVideo, false);
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
