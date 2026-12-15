@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Studio Audio & Video · v3.1</title>
+  <title>Studio Audio & Video · v3.2</title>
 
   <!-- Metatags Nativas iOS / PWA Standalone -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -261,7 +261,7 @@
         <div class="min-w-0 leading-tight">
           <div class="text-[13px] font-bold tracking-tight text-white flex items-center gap-1.5">
             <span>Studio AV</span>
-            <span class="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-[#22d3ee] font-mono">v3.1</span>
+            <span class="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-[#22d3ee] font-mono">v3.2</span>
           </div>
           <div id="headerFileName" class="text-[10px] text-zinc-400 truncate max-w-[110px]">Nenhuma mídia</div>
         </div>
@@ -320,30 +320,32 @@
             </div>
           </div>
 
+          <!-- Badge de Zona Segura (apenas prévia) -->
+          <span id="safeZoneBadge" class="hidden absolute top-1.5 left-1.5 z-20 px-1.5 py-0.5 rounded bg-black/70 border border-[#10b981]/40 text-[8px] font-bold text-[#10b981] uppercase">
+            Guias · Prévia
+          </span>
+
           <!-- Botões flutuantes no monitor -->
           <div class="absolute top-1.5 right-1.5 flex items-center gap-1 z-20">
-            <button id="toggleColorAbBtn" type="button" class="px-2 py-0.5 rounded bg-black/75 backdrop-blur text-[9px] font-bold text-[#f59e0b] border border-white/15">
+            <button id="toggleColorAbBtn" type="button" class="px-2 py-1 rounded-lg bg-black/70 border border-white/15 text-[9px] font-bold text-zinc-100 active:scale-95">
               Cor: Tratada
             </button>
-            <button id="toggleVideoExpandBtn" type="button" class="px-2 py-0.5 rounded bg-black/75 backdrop-blur text-[9px] font-bold text-white border border-white/15">
+            <button id="toggleVideoExpandBtn" type="button" class="px-2 py-1 rounded-lg bg-black/70 border border-white/15 text-[9px] font-bold text-[#22d3ee] active:scale-95">
               Expandir
             </button>
-          </div>
-          <div id="safeZoneBadge" class="hidden absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-[8px] font-semibold text-emerald-300 border border-emerald-500/30 z-20">
-            Guias visíveis apenas na prévia
           </div>
         </div>
       </div>
 
-      <!-- Elemento <video> oculto (fonte real sincronizada ao AudioContext) -->
-      <video id="hiddenVideo" playsinline webkit-playsinline muted preload="auto" crossorigin="anonymous" class="hidden"></video>
+      <!-- Elemento <video> ativo (sem display:none para o WebKit/iOS decodificar quadros .MOV no WebGL) -->
+      <video id="hiddenVideo" playsinline webkit-playsinline preload="auto" style="position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;left:0;top:0;z-index:-1;"></video>
 
       <!-- Waveform Interativa + Alças de Trim In/Out -->
       <div class="space-y-1">
         <div id="waveformBox" class="relative w-full h-11 bg-[#09090b] rounded-xl border border-white/[0.08] overflow-hidden cursor-pointer touch-none">
           <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
           <div id="waveformEmptyHint" class="absolute inset-0 flex items-center justify-center text-[11px] text-zinc-500 pointer-events-none">
-            Importe um vídeo/áudio ou toque em Demo
+            Toque em Mídia para importar um vídeo ou áudio
           </div>
         </div>
 
@@ -361,7 +363,7 @@
         </div>
       </div>
 
-      <!-- Transporte + Medidor Stereo L/R + Mídia/Demo -->
+      <!-- Transporte + Medidor Stereo L/R + Mídia -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
           <button id="rewBtn" type="button" class="w-8 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] text-[10px] tabular font-bold text-zinc-200 active:scale-95">−3s</button>
@@ -387,15 +389,13 @@
           </div>
         </div>
 
-        <!-- Atalhos Mídia / Demo -->
+        <!-- Atalho Mídia -->
         <div class="flex items-center gap-1 flex-shrink-0">
-          <label for="fileInput" class="h-9 px-2.5 rounded-xl bg-white/[0.07] border border-white/[0.1] flex items-center justify-center text-[10px] font-bold text-zinc-100 cursor-pointer active:scale-95">
-            Mídia
-            <input id="fileInput" type="file" accept="video/*,audio/*,.mp4,.mov,.webm,.wav,.mp3,.m4a,.aac" class="hidden" />
+          <label for="fileInput" class="h-9 px-3 rounded-xl bg-white/[0.08] border border-white/[0.12] flex items-center justify-center gap-1.5 text-[11px] font-bold text-zinc-100 cursor-pointer active:scale-95">
+            <svg class="w-3.5 h-3.5 text-[#22d3ee]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Mídia</span>
+            <input id="fileInput" type="file" accept="video/*,video/quicktime,audio/*,.mov,.mp4,.m4v,.webm,.wav,.mp3,.m4a,.aac" class="sr-only" />
           </label>
-          <button id="demoBtn" type="button" class="h-9 px-2.5 rounded-xl bg-[#f59e0b]/15 border border-[#f59e0b]/45 text-[10px] font-bold text-[#f59e0b] active:scale-95">
-            Demo
-          </button>
         </div>
       </div>
     </section>
@@ -792,11 +792,11 @@
       <!-- ===================================================== -->
       <section id="view-master" class="tab-view space-y-3">
 
-        <!-- 4.0 CENTRAL DE PRESETS INTEGRADA (v3.1) -->
+        <!-- 4.0 CENTRAL DE PRESETS INTEGRADA -->
         <div id="presetsHubCard" class="ios-card p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[10px] font-bold tracking-widest text-[#f59e0b] uppercase">Central de Presets v3.1</div>
+              <div class="text-[10px] font-bold tracking-widest text-[#f59e0b] uppercase">Central de Presets v3.2</div>
               <h2 class="text-sm font-bold text-white">Cenas, Áudio, Cor & Meus Presets</h2>
             </div>
             <span class="text-[9px] text-zinc-400">Undo/Redo ativo</span>
@@ -990,20 +990,20 @@
           </div>
         </div>
 
-        <!-- App iOS / GitHub Pages Offline (sw.js v3.1) -->
+        <!-- App iOS / GitHub Pages Offline (sw.js v3.2) -->
         <div class="ios-card p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
               <div class="text-[10px] font-bold tracking-widest text-[#f59e0b] uppercase">PWA Offline · GitHub Pages</div>
-              <h2 class="text-sm font-bold text-white">App iPhone & Service Worker v3.1</h2>
+              <h2 class="text-sm font-bold text-white">App iPhone & Service Worker v3.2</h2>
             </div>
             <span id="pwaBadge" class="text-[9px] font-bold px-2 py-0.5 rounded bg-white/10 text-zinc-300">WEB</span>
           </div>
           <p class="text-[11px] text-zinc-400 leading-snug">
-            Para atualizar seu GitHub Pages: substitua o <code class="text-[#22d3ee]">index.html</code> e envie este novo <code class="text-[#22d3ee]">sw.js</code> (cache v3.1) na mesma raiz.
+            Para atualizar seu GitHub Pages: substitua o <code class="text-[#22d3ee]">index.html</code> e envie este novo <code class="text-[#22d3ee]">sw.js</code> (cache v3.2) na mesma raiz.
           </p>
           <button id="downloadSwBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#22d3ee]/15 border border-[#22d3ee]/40 text-[#22d3ee] font-bold text-xs active:scale-95">
-            Baixar sw.js (v3.1 Offline)
+            Baixar sw.js (v3.2 Offline)
           </button>
         </div>
       </section>
@@ -1060,17 +1060,17 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MOTOR COMPLETO STUDIO AUDIO & VIDEO v3.0 (ES6+)           -->
+  <!-- MOTOR COMPLETO STUDIO AUDIO & VIDEO v3.2 (ES6+)           -->
   <!-- ========================================================= -->
   <script>
     (() => {
       'use strict';
 
       /* =========================================================
-       * 1. CONFIGURAÇÕES, PRESETS v3.1 E LOOKS DE COR WEBGL
+       * 1. CONFIGURAÇÕES, PRESETS E LOOKS DE COR WEBGL
        * ========================================================= */
       const CFG = {
-        STORAGE_KEY: 'studio_av_v31_state',
+        STORAGE_KEY: 'studio_av_v32_state',
         PRESETS_KEY: 'studio_av_v31_custom_presets',
         MAX_UNDO: 30,
         EQ_FREQS: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
@@ -1090,68 +1090,13 @@
         infinito: { duration: 4.8, decayPow: 1.6, preDelay: 40, damp: 5000 }
       };
 
-      const FACTORY_PRESETS = [
-        {
-          id: 'flat', name: 'Original (Flat)', desc: 'Neutro sem coloração',
-          patch: {
-            gateOn: false, deEsserOn: false, hpfOn: false, eqOn: true, eq: [0,0,0,0,0,0,0,0,0,0],
-            body: 0, calor: 0, compOn: false, reverbOn: false, masterDb: 0
-          }
-        },
-        {
-          id: 'voz_quente', name: 'Voz Estúdio Quente', desc: 'Gate + De-Esser + OPTO',
-          patch: {
-            gateOn: true, gateThresh: -44, gateRange: -16, deEsserOn: true, deFreq: 6800, deThresh: -24, deMax: -6,
-            hpfOn: true, hpfFreq: 85, eqOn: true, eq: [-2,-1,1.5,1,-1.5,0.5,2,2.5,1.5,1],
-            body: 38, calor: 26, compOn: true, compModel: 'opto', compThresh: -21, compRatio: 3.5, compAttack: 30, compRelease: 240,
-            reverbOn: true, reverbModel: 'room', reverbSend: 14, reverbDecay: 1.2
-          }
-        },
-        {
-          id: 'voz_violao', name: 'Voz + Violão', desc: 'Acústico equilibrado',
-          patch: {
-            gateOn: false, deEsserOn: true, deFreq: 7200, deThresh: -22, deMax: -5,
-            hpfOn: true, hpfFreq: 70, eqOn: true, eq: [0,0.5,1,0,-1,0.5,1.5,2,1.5,1],
-            body: 28, calor: 18, compOn: true, compModel: 'opto', compThresh: -20, compRatio: 3, compAttack: 35, compRelease: 250,
-            reverbOn: true, reverbModel: 'plate', reverbSend: 20, reverbDecay: 1.7
-          }
-        },
-        {
-          id: 'reels_clareza', name: 'Reels Clareza Total', desc: 'Presença FET + brilho',
-          patch: {
-            gateOn: true, gateThresh: -40, gateRange: -22, deEsserOn: true, deFreq: 6500, deThresh: -26, deMax: -7,
-            hpfOn: true, hpfFreq: 95, eqOn: true, eq: [-3,-1.5,1,1.5,-2,1,2.5,3.5,2.5,1.5],
-            body: 32, calor: 20, compOn: true, compModel: 'fet', compThresh: -23, compRatio: 5.5, compAttack: 3, compRelease: 80,
-            reverbOn: true, reverbModel: 'room', reverbSend: 12, reverbDecay: 1.0
-          }
-        },
-        {
-          id: 'flauta_acustico', name: 'Flauta & Acústico', desc: 'Ar suave + Hall aberto',
-          patch: {
-            gateOn: false, deEsserOn: false,
-            hpfOn: true, hpfFreq: 110, eqOn: true, eq: [-2,-1,0,0.5,-1,0.5,1.5,2,2.5,2],
-            body: 20, calor: 15, compOn: true, compModel: 'opto', compThresh: -19, compRatio: 2.5, compAttack: 40, compRelease: 280,
-            reverbOn: true, reverbModel: 'hall', reverbSend: 32, reverbDecay: 2.5
-          }
-        },
-        {
-          id: 'podcast', name: 'Podcast Broadcast', desc: 'Fala limpa e controlada',
-          patch: {
-            gateOn: true, gateThresh: -38, gateRange: -26, deEsserOn: true, deFreq: 6600, deThresh: -25, deMax: -6.5,
-            hpfOn: true, hpfFreq: 100, eqOn: true, eq: [-3,-2,1,2,-2.5,1,2,3,1.5,0.5],
-            body: 30, calor: 12, compOn: true, compModel: 'vca', compThresh: -22, compRatio: 4, compAttack: 10, compRelease: 140,
-            reverbOn: false, reverbSend: 0
-          }
-        }
-      ];
-
       const COLOR_LOOKS = [
-        { id: 'neutro',    name: 'Original (Neutro)',     badges: ['0%'],                        exp: 0,  con: 0,  high: 0,   shad: 0,   sat: 0,    temp: 0,   vig: 0  },
-        { id: 'natural',   name: 'Base Natural',          badges: ['+10% Con', '-12% Luz'],      exp: 5,  con: 10, high: -12, shad: 8,   sat: 6,    temp: 2,   vig: 12 },
-        { id: 'cinema',    name: 'Cinematográfico Sutil', badges: ['+18% Con', '+8% Quente'],    exp: 0,  con: 18, high: -18, shad: -8,  sat: 3,    temp: 8,   vig: 20 },
-        { id: 'luz_fria',  name: 'Corrigir Luz Fria',     badges: ['+12% Temp', '+0.08 Exp'],    exp: 8,  con: 10, high: -12, shad: 6,   sat: 5,    temp: 12,  vig: 12 },
-        { id: 'luz_quente',name: 'Corrigir Luz Quente',   badges: ['-10% Temp', '-14% Luz'],     exp: 5,  con: 10, high: -14, shad: 6,   sat: 4,    temp: -10, vig: 12 },
-        { id: 'pb',        name: 'P&B Acústico',          badges: ['Mono', '+22% Con'],          exp: 4,  con: 22, high: -15, shad: -10, sat: -100, temp: 0,   vig: 24 }
+        { id: 'neutro',     name: 'Original (Neutro)',     badges: ['0%'],                     exp: 0, con: 0,  high: 0,   shad: 0,   sat: 0,    temp: 0,   vig: 0  },
+        { id: 'natural',    name: 'Base Natural',          badges: ['+10% Con', '-12% Luz'],   exp: 5, con: 10, high: -12, shad: 8,   sat: 6,    temp: 2,   vig: 12 },
+        { id: 'cinema',     name: 'Cinematográfico Sutil', badges: ['+18% Con', '+8% Quente'], exp: 0, con: 18, high: -18, shad: -8,  sat: 3,    temp: 8,   vig: 20 },
+        { id: 'luz_fria',   name: 'Corrigir Luz Fria',     badges: ['+12% Temp', '+0.08 Exp'], exp: 8, con: 10, high: -12, shad: 6,   sat: 5,    temp: 12,  vig: 12 },
+        { id: 'luz_quente', name: 'Corrigir Luz Quente',   badges: ['-10% Temp', '-14% Luz'],  exp: 5, con: 10, high: -14, shad: 6,   sat: 4,    temp: -10, vig: 12 },
+        { id: 'pb',         name: 'P&B Acústico',          badges: ['Mono', '+22% Con'],       exp: 4, con: 22, high: -15, shad: -10, sat: -100, temp: 0,   vig: 24 }
       ];
 
       const AUDIO_PRESETS = [
@@ -1231,12 +1176,12 @@
       ];
 
       const SCENE_PRESETS = [
-        { id: 'sc_voz_falada',    name: 'Voz Falada · Natural',     audioId: 'voz_falada',    lookId: 'natural', badges: ['-14 LUFS', 'Voz Limpa', 'Base Natural'] },
-        { id: 'sc_voz_acustico',  name: 'Voz + Acústico · Natural', audioId: 'voz_acustico',  lookId: 'natural', badges: ['-14 LUFS', 'Plate 14%', 'Base Natural'] },
-        { id: 'sc_intimista',     name: 'Performance Intimista',    audioId: 'intimista',     lookId: 'cinema',  badges: ['-16 LUFS', 'Hall 18%', 'Cinema Sutil'] },
-        { id: 'sc_musical_cheio', name: 'Musical Cheio · Presença', audioId: 'musical_cheio', lookId: 'cinema',  badges: ['-11 LUFS', 'FET Firme', 'Cinema Sutil'] },
-        { id: 'sc_sala_ruido',    name: 'Sala com Ruído · Controle',audioId: 'sala_ruido',    lookId: 'natural', badges: ['-14 LUFS', 'Gate -35dB', 'Base Natural'] },
-        { id: 'sc_zerar_tudo',    name: 'Zerar Tudo (Neutro)',      audioId: 'audio_neutro',  lookId: 'neutro',  badges: ['Áudio Flat', 'Cor Original'] }
+        { id: 'sc_voz_falada',    name: 'Voz Falada · Natural',      audioId: 'voz_falada',    lookId: 'natural', badges: ['-14 LUFS', 'Voz Limpa', 'Base Natural'] },
+        { id: 'sc_voz_acustico',  name: 'Voz + Acústico · Natural',  audioId: 'voz_acustico',  lookId: 'natural', badges: ['-14 LUFS', 'Plate 14%', 'Base Natural'] },
+        { id: 'sc_intimista',     name: 'Performance Intimista',     audioId: 'intimista',     lookId: 'cinema',  badges: ['-16 LUFS', 'Hall 18%', 'Cinema Sutil'] },
+        { id: 'sc_musical_cheio', name: 'Musical Cheio · Presença',  audioId: 'musical_cheio', lookId: 'cinema',  badges: ['-11 LUFS', 'FET Firme', 'Cinema Sutil'] },
+        { id: 'sc_sala_ruido',    name: 'Sala com Ruído · Controle', audioId: 'sala_ruido',    lookId: 'natural', badges: ['-14 LUFS', 'Gate -35dB', 'Base Natural'] },
+        { id: 'sc_zerar_tudo',    name: 'Zerar Tudo (Neutro)',       audioId: 'audio_neutro',  lookId: 'neutro',  badges: ['Áudio Flat', 'Cor Original'] }
       ];
 
       const defaultState = () => ({
@@ -1267,7 +1212,7 @@
       });
 
       /* =========================================================
-       * 2. PWA MANAGER (Ícone 180x180, Manifest, sw.js v3.0)
+       * 2. PWA MANAGER (Ícone 180x180, Manifest, sw.js v3.2)
        * ========================================================= */
       const PWAManager = {
         init() {
@@ -1312,35 +1257,42 @@
             g.addColorStop(0, i % 2 === 0 ? '#22d3ee' : '#f59e0b');
             g.addColorStop(1, i % 2 === 0 ? '#0284c7' : '#b45309');
             ctx.fillStyle = g;
-            ctx.beginPath(); ctx.roundRect(x, y, bw, h, bw / 2); ctx.fill();
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x, y, bw, h, bw / 2);
+            else ctx.rect(x, y, bw, h);
+            ctx.fill();
             x += bw + gap;
           });
           return c.toDataURL('image/png');
         },
         downloadSw() {
-          const code = `const CACHE = 'studio-av-v3.1';
-const ASSETS = ['./', './index.html'];
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((c) => c || fetch(e.request).then((res) => {
-      if (e.request.method === 'GET' && res.status === 200) {
-        const cl = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(e.request, cl));
-      }
-      return res;
-    }).catch(() => c))
-  );
-});`;
+          const lines = [
+            "const CACHE = 'studio-av-v3.2';",
+            "const ASSETS = ['./', './index.html'];",
+            "self.addEventListener('install', (e) => {",
+            "  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));",
+            "});",
+            "self.addEventListener('activate', (e) => {",
+            "  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));",
+            "});",
+            "self.addEventListener('fetch', (e) => {",
+            "  if (e.request.method !== 'GET') return;",
+            "  e.respondWith(",
+            "    fetch(e.request).then((res) => {",
+            "      const copy = res.clone();",
+            "      caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});",
+            "      return res;",
+            "    }).catch(() => caches.match(e.request))",
+            "  );",
+            "});"
+          ];
+          const blob = new Blob([lines.join('\n')], { type: 'application/javascript' });
           const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+          a.href = URL.createObjectURL(blob);
           a.download = 'sw.js';
+          document.body.appendChild(a);
           a.click();
+          setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 500);
         }
       };
 
@@ -1401,20 +1353,20 @@ self.addEventListener('fetch', (e) => {
           keys.forEach((k) => { patch[k] = Array.isArray(s[k]) ? [...s[k]] : s[k]; });
           const id = 'usr_' + Date.now();
           this.customPresets.push({ id, name: clean, scope, patch });
-          localStorage.setItem(CFG.PRESETS_KEY, JSON.stringify(this.customPresets));
+          try { localStorage.setItem(CFG.PRESETS_KEY, JSON.stringify(this.customPresets)); } catch (e) {}
           this.state.activePresetId = id;
           this.notify();
           return true;
         },
         deleteCustomPreset(id) {
           this.customPresets = this.customPresets.filter((p) => p.id !== id);
-          localStorage.setItem(CFG.PRESETS_KEY, JSON.stringify(this.customPresets));
+          try { localStorage.setItem(CFG.PRESETS_KEY, JSON.stringify(this.customPresets)); } catch (e) {}
           this.notify();
         }
       };
 
       /* =========================================================
-       * 4. DSP ENGINE & ANALYZERS (100% Paridade Real-Time/Offline)
+       * 4. DSP ENGINE & ANALYZERS (Buffer + Stream .MOV + Offline)
        * ========================================================= */
       const dbToGain = (db) => Math.pow(10, db / 20);
       const gainToDb = (g) => (g > 1e-6 ? 20 * Math.log10(g) : -120);
@@ -1452,7 +1404,6 @@ self.addEventListener('fetch', (e) => {
           return buf;
         },
 
-        // Pré-calcula curva de ganho do Noise Gate (resolução 10ms) para 100% paridade real-time/offline
         computeGateCurve(audioBuffer, startSec, durSec, s) {
           const sr = audioBuffer.sampleRate;
           const hop = Math.max(1, Math.floor(sr * 0.01));
@@ -1480,7 +1431,6 @@ self.addEventListener('fetch', (e) => {
             }
             const rms = Math.sqrt(sum / Math.max(1, (end - idx) / 2));
             const db = gainToDb(rms);
-            // Expander suave com joelho de 6 dB
             let target = 1.0;
             if (db < s.gateThresh) {
               const diff = s.gateThresh - db;
@@ -1494,7 +1444,6 @@ self.addEventListener('fetch', (e) => {
           return curve;
         },
 
-        // Pré-calcula curva dinâmica do De-Esser (em dB, resolução 10ms) usando filtro bandpass 2ª ordem em JS
         computeDeEsserCurve(audioBuffer, startSec, durSec, s) {
           const sr = audioBuffer.sampleRate;
           const hop = Math.max(1, Math.floor(sr * 0.01));
@@ -1508,7 +1457,6 @@ self.addEventListener('fetch', (e) => {
           const L = audioBuffer.getChannelData(0);
           const R = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : L;
 
-          // Coeficientes Biquad Bandpass (Q = 2.8)
           const w0 = (2 * Math.PI * s.deFreq) / sr;
           const alpha = Math.sin(w0) / (2 * 2.8);
           const b0 = alpha, b1 = 0, b2 = -alpha;
@@ -1533,14 +1481,13 @@ self.addEventListener('fetch', (e) => {
             if (rmsDb > s.deThresh) {
               targetDb = Math.max(s.deMax, -(rmsDb - s.deThresh) * 0.75);
             }
-            const coeff = targetDb < curDb ? 0.25 : 0.75; // ataque rápido, release suave
+            const coeff = targetDb < curDb ? 0.25 : 0.75;
             curDb = targetDb + coeff * (curDb - targetDb);
             curve[i] = curDb;
           }
           return curve;
         },
 
-        // Curva de Fade In / Out (S-Curve ou Linear)
         makeFadeCurve(isIn, isSCurve) {
           const n = 64, c = new Float32Array(n);
           for (let i = 0; i < n; i++) {
@@ -1551,18 +1498,29 @@ self.addEventListener('fetch', (e) => {
           return c;
         },
 
-        // Constrói cadeia completa (idêntica em AudioContext e OfflineAudioContext)
+        // Constrói cadeia completa (idêntica em AudioContext, OfflineAudioContext e modo Vídeo Direto .MOV)
         buildChain(ctx, sourceNode, destNode, s, audioBuffer, trimStart, clipDur, startAtTime) {
           const n = {};
+          n._isStreamMode = !audioBuffer;
+          n._tmpBuf = new Float32Array(256);
+          n._gateCur = 1.0;
+          n._deDbCur = 0.0;
+
           n.abDry = ctx.createGain();
           n.abWet = ctx.createGain();
           sourceNode.connect(n.abDry);
 
-          // 1. Noise Gate
+          // 1. Noise Gate (Curva pré-calculada em Buffer Mode ou detector RMS ao vivo em Stream Mode)
           n.gateGain = ctx.createGain();
-          const gateCurve = this.computeGateCurve(audioBuffer, trimStart, clipDur, s);
-          n._gateCurve = gateCurve;
-          try { n.gateGain.gain.setValueCurveAtTime(gateCurve, startAtTime, Math.max(0.02, clipDur)); } catch (e) {}
+          if (audioBuffer) {
+            const gateCurve = this.computeGateCurve(audioBuffer, trimStart, clipDur, s);
+            n._gateCurve = gateCurve;
+            try { n.gateGain.gain.setValueCurveAtTime(gateCurve, startAtTime, Math.max(0.02, clipDur)); } catch (e) {}
+          } else {
+            n.gateAn = ctx.createAnalyser();
+            n.gateAn.fftSize = 256;
+            sourceNode.connect(n.gateAn);
+          }
           sourceNode.connect(n.gateGain);
 
           // 2. De-Esser Dinâmico (+ modo Ouvir Sibilância)
@@ -1570,9 +1528,11 @@ self.addEventListener('fetch', (e) => {
           n.deEsserFilter.type = 'peaking';
           n.deEsserFilter.frequency.value = s.deFreq;
           n.deEsserFilter.Q.value = 2.8;
-          const deCurve = this.computeDeEsserCurve(audioBuffer, trimStart, clipDur, s);
-          n._deCurve = deCurve;
-          try { n.deEsserFilter.gain.setValueCurveAtTime(deCurve, startAtTime, Math.max(0.02, clipDur)); } catch (e) {}
+          if (audioBuffer) {
+            const deCurve = this.computeDeEsserCurve(audioBuffer, trimStart, clipDur, s);
+            n._deCurve = deCurve;
+            try { n.deEsserFilter.gain.setValueCurveAtTime(deCurve, startAtTime, Math.max(0.02, clipDur)); } catch (e) {}
+          }
 
           n.deListenBp = ctx.createBiquadFilter();
           n.deListenBp.type = 'bandpass';
@@ -1581,6 +1541,11 @@ self.addEventListener('fetch', (e) => {
 
           n.gateGain.connect(n.deEsserFilter);
           n.gateGain.connect(n.deListenBp);
+          if (!audioBuffer) {
+            n.deAn = ctx.createAnalyser();
+            n.deAn.fftSize = 256;
+            n.deListenBp.connect(n.deAn);
+          }
 
           // 3. HPF + 10 Bandas EQ
           n.hpf = ctx.createBiquadFilter();
@@ -1651,6 +1616,7 @@ self.addEventListener('fetch', (e) => {
           n.revDamp.type = 'lowpass'; n.revDamp.frequency.value = s.reverbDamp;
           n.revConv = ctx.createConvolver();
           n.revConv.buffer = this.createIR(ctx, s.reverbModel, s.reverbDecay);
+          n._irKey = `${s.reverbModel}_${Number(s.reverbDecay).toFixed(1)}`;
           n.revSend = ctx.createGain();
           n.revSend.gain.value = s.reverbOn ? (s.reverbSend / 100) * 0.85 : 0;
 
@@ -1659,14 +1625,16 @@ self.addEventListener('fetch', (e) => {
           // 7. Fade In / Fade Out ancorados no Trim
           n.fadeGain = ctx.createGain();
           n.fadeGain.gain.setValueAtTime(1.0, startAtTime);
-          const fIn = Math.min(clipDur * 0.48, s.fadeInMs / 1000);
-          const fOut = Math.min(clipDur * 0.48, s.fadeOutMs / 1000);
-          const isSC = s.fadeCurve === 'scurve';
-          if (fIn > 0.005) {
-            try { n.fadeGain.gain.setValueCurveAtTime(this.makeFadeCurve(true, isSC), startAtTime, fIn); } catch (e) {}
-          }
-          if (fOut > 0.005) {
-            try { n.fadeGain.gain.setValueCurveAtTime(this.makeFadeCurve(false, isSC), startAtTime + clipDur - fOut, fOut); } catch (e) {}
+          if (audioBuffer) {
+            const fIn = Math.min(clipDur * 0.48, s.fadeInMs / 1000);
+            const fOut = Math.min(clipDur * 0.48, s.fadeOutMs / 1000);
+            const isSC = s.fadeCurve === 'scurve';
+            if (fIn > 0.005) {
+              try { n.fadeGain.gain.setValueCurveAtTime(this.makeFadeCurve(true, isSC), startAtTime, fIn); } catch (e) {}
+            }
+            if (fOut > 0.005) {
+              try { n.fadeGain.gain.setValueCurveAtTime(this.makeFadeCurve(false, isSC), startAtTime + clipDur - fOut, fOut); } catch (e) {}
+            }
           }
           n.revSum.connect(n.fadeGain);
 
@@ -1701,7 +1669,8 @@ self.addEventListener('fetch', (e) => {
           n.abWet.connect(n.finalOut);
           n.deListenGain.connect(n.finalOut);
 
-          if (ctx instanceof AudioContext) {
+          const AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtxCtor && ctx instanceof AudioCtxCtor) {
             n.fft = ctx.createAnalyser(); n.fft.fftSize = 2048; n.fft.smoothingTimeConstant = 0.8;
             n.split = ctx.createChannelSplitter(2);
             n.anL = ctx.createAnalyser(); n.anL.fftSize = 512;
@@ -1755,16 +1724,79 @@ self.addEventListener('fetch', (e) => {
           set(n.limWet.gain, s.limiterOn ? 1 : 0);
         },
 
+        // Atualiza Gate, De-Esser e Fades em tempo real no modo Vídeo Direto (.MOV / Stream)
+        processStreamDynamics(ctx, n, s, curSec, trimIn, trimOut) {
+          if (!ctx || !n || !n._isStreamMode) return { gateDb: 0, deDb: 0 };
+          const now = ctx.currentTime;
+          const tmp = n._tmpBuf;
+
+          // 1. Noise Gate / Expander ao vivo
+          let gateDb = 0;
+          if (s.gateOn && n.gateAn) {
+            n.gateAn.getFloatTimeDomainData(tmp);
+            let sum = 0;
+            for (let i = 0; i < tmp.length; i++) sum += tmp[i] * tmp[i];
+            const db = gainToDb(Math.sqrt(sum / tmp.length));
+            let target = 1.0;
+            if (db < s.gateThresh) {
+              const attDb = Math.max(s.gateRange, -(s.gateThresh - db) * 1.8);
+              target = Math.max(dbToGain(s.gateRange), dbToGain(attDb));
+            }
+            const tc = target > n._gateCur ? Math.max(0.003, s.gateAttack / 1000) : Math.max(0.025, s.gateRelease / 1000);
+            n._gateCur = target;
+            n.gateGain.gain.setTargetAtTime(target, now, tc);
+            gateDb = gainToDb(target);
+          } else {
+            n._gateCur = 1.0;
+            n.gateGain.gain.setTargetAtTime(1.0, now, 0.015);
+          }
+
+          // 2. De-Esser dinâmico ao vivo (sidechain passa-banda 5–9 kHz)
+          let deDb = 0;
+          if (s.deEsserOn && n.deAn) {
+            n.deAn.getFloatTimeDomainData(tmp);
+            let sum = 0;
+            for (let i = 0; i < tmp.length; i++) sum += tmp[i] * tmp[i];
+            const sibDb = gainToDb(Math.sqrt(sum / tmp.length));
+            if (sibDb > s.deThresh) {
+              deDb = Math.max(s.deMax, -(sibDb - s.deThresh) * 0.75);
+            }
+            const deTc = deDb < n._deDbCur ? 0.008 : 0.035;
+            n._deDbCur = deDb;
+            n.deEsserFilter.gain.setTargetAtTime(deDb, now, deTc);
+          } else {
+            n._deDbCur = 0;
+            n.deEsserFilter.gain.setTargetAtTime(0, now, 0.015);
+          }
+
+          // 3. Fade In / Fade Out ancorados no Trim
+          const dur = Math.max(0.1, trimOut - trimIn);
+          const rel = Math.max(0, Math.min(dur, curSec - trimIn));
+          const fIn = Math.min(dur * 0.48, s.fadeInMs / 1000);
+          const fOut = Math.min(dur * 0.48, s.fadeOutMs / 1000);
+          const isSC = s.fadeCurve === 'scurve';
+          let fadeVal = 1.0;
+          if (fIn > 0.005 && rel < fIn) {
+            const t = rel / fIn;
+            fadeVal *= isSC ? (0.5 - 0.5 * Math.cos(Math.PI * t)) : t;
+          }
+          if (fOut > 0.005 && rel > dur - fOut) {
+            const t = Math.max(0, (dur - rel) / fOut);
+            fadeVal *= isSC ? (0.5 - 0.5 * Math.cos(Math.PI * t)) : t;
+          }
+          n.fadeGain.gain.setTargetAtTime(fadeVal, now, 0.012);
+
+          return { gateDb, deDb };
+        },
+
         // ITU-R BS.1770-4 K-Weighted Integrated LUFS + True Peak
         async measureLufs(audioBuffer) {
           const sr = audioBuffer.sampleRate;
           const off = new OfflineAudioContext(audioBuffer.numberOfChannels, audioBuffer.length, sr);
           const src = off.createBufferSource();
           src.buffer = audioBuffer;
-          // Estágio 1: High-shelf +4 dB @ 1681 Hz (modelo cabeça acústica)
           const pre = off.createBiquadFilter();
           pre.type = 'highshelf'; pre.frequency.value = 1681; pre.gain.value = 4.0;
-          // Estágio 2: RLB High-pass @ 38 Hz
           const rlb = off.createBiquadFilter();
           rlb.type = 'highpass'; rlb.frequency.value = 38; rlb.Q.value = 0.5;
           src.connect(pre); pre.connect(rlb); rlb.connect(off.destination);
@@ -1791,101 +1823,7 @@ self.addEventListener('fetch', (e) => {
       };
 
       /* =========================================================
-       * 5. DEMO SYNTHESIZER (ÁUDIO VIOLÃO+SIBILÂNCIA + VÍDEO CANVAS)
-       * ========================================================= */
-      const DemoGenerator = {
-        createAudioBuffer(ctx) {
-          const sr = 44100, dur = 12, len = sr * dur;
-          const buf = ctx.createBuffer(2, len, sr);
-          const L = buf.getChannelData(0), R = buf.getChannelData(1);
-
-          // Acordes Em9 -> Cmaj7 -> G6 -> Dadd9
-          const chords = [
-            [82.41, 164.81, 246.94, 293.66, 369.99, 493.88],
-            [130.81, 196.00, 246.94, 329.63, 392.00, 493.88],
-            [98.00, 196.00, 246.94, 293.66, 369.99, 493.88],
-            [146.83, 220.00, 293.66, 369.99, 440.00, 587.33]
-          ];
-          const pluck = (t0, freq, dSec, amp, pan) => {
-            const st = Math.floor(t0 * sr), n = Math.floor(dSec * sr);
-            const gL = amp * Math.cos((pan + 1) * Math.PI * 0.25);
-            const gR = amp * Math.sin((pan + 1) * Math.PI * 0.25);
-            for (let i = 0; i < n && st + i < len; i++) {
-              const t = i / sr;
-              const env = Math.min(1, t / 0.004);
-              const body =
-                0.58 * Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 2.2) +
-                0.26 * Math.sin(2 * Math.PI * freq * 2 * t) * Math.exp(-t * 4.5) +
-                0.12 * Math.sin(2 * Math.PI * freq * 3 * t) * Math.exp(-t * 7.5);
-              // Toque agudo/sibilante sutil (6.8 kHz) no ataque para testar o De-Esser
-              const sib = t < 0.045 ? (Math.sin(2 * Math.PI * 6800 * t) * Math.exp(-t * 60) * 0.16) : 0;
-              const s = env * (body + sib);
-              L[st + i] += s * gL; R[st + i] += s * gR;
-            }
-          };
-
-          // Pequena pausa inicial e final para testar Noise Gate & Trim
-          chords.forEach((notes, ci) => {
-            const base = 0.6 + ci * 2.7;
-            [0, 2, 3, 4, 5, 4, 3, 2].forEach((ni, step) => {
-              pluck(base + step * 0.32, notes[ni], 2.2, step === 0 ? 0.28 : 0.19, -0.35 + (ni / 5) * 0.7);
-            });
-          });
-
-          // Ruído de fundo muito leve (-52 dB) para demonstrar o Noise Gate
-          let seed = 42;
-          for (let i = 0; i < len; i++) {
-            seed = (seed * 16807) % 2147483647;
-            const n = ((seed - 1) / 1073741823.5 - 1) * 0.0022;
-            L[i] += n; R[i] += n;
-          }
-          return buf;
-        },
-
-        // Desenha frame procedural de vídeo (usado quando Demo está ativo)
-        drawDemoVideoFrame(ctx2d, w, h, tSec) {
-          const grad = ctx2d.createLinearGradient(0, 0, w, h);
-          const shift = Math.sin(tSec * 0.6) * 0.5 + 0.5;
-          grad.addColorStop(0, `rgb(${Math.round(14 + shift * 20)}, 18, ${Math.round(34 + shift * 28)})`);
-          grad.addColorStop(0.5, `rgb(${Math.round(32 + shift * 30)}, ${Math.round(22 + shift * 14)}, 24)`);
-          grad.addColorStop(1, '#09090b');
-          ctx2d.fillStyle = grad;
-          ctx2d.fillRect(0, 0, w, h);
-
-          // Luzes de estúdio em movimento
-          for (let i = 0; i < 3; i++) {
-            const cx = w * (0.25 + 0.25 * i) + Math.sin(tSec * (0.7 + i * 0.3)) * (w * 0.12);
-            const cy = h * 0.48 + Math.cos(tSec * (0.5 + i * 0.4)) * (h * 0.14);
-            const rad = Math.min(w, h) * (0.28 + 0.06 * i);
-            const rg = ctx2d.createRadialGradient(cx, cy, 4, cx, cy, rad);
-            rg.addColorStop(0, i === 1 ? 'rgba(245,158,11,0.38)' : 'rgba(34,211,238,0.28)');
-            rg.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx2d.fillStyle = rg;
-            ctx2d.beginPath(); ctx2d.arc(cx, cy, rad, 0, Math.PI * 2); ctx2d.fill();
-          }
-
-          // Ondas geométricas
-          ctx2d.strokeStyle = 'rgba(255,255,255,0.22)';
-          ctx2d.lineWidth = 2;
-          ctx2d.beginPath();
-          for (let x = 0; x <= w; x += 12) {
-            const y = h * 0.52 + Math.sin(x * 0.015 + tSec * 3.2) * (h * 0.08) * Math.sin(tSec + x * 0.004);
-            if (x === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
-          }
-          ctx2d.stroke();
-
-          ctx2d.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx2d.font = `bold ${Math.round(h * 0.055)}px -apple-system, sans-serif`;
-          ctx2d.textAlign = 'center';
-          ctx2d.fillText('STUDIO AV · DEMO', w / 2, h * 0.45);
-          ctx2d.fillStyle = '#22d3ee';
-          ctx2d.font = `bold ${Math.round(h * 0.04)}px monospace`;
-          ctx2d.fillText(fmtTime(tSec), w / 2, h * 0.55);
-        }
-      };
-
-      /* =========================================================
-       * 6. VIDEO RENDERER (WebGL1 Color Grading + Framing + 2D Fallback)
+       * 5. VIDEO RENDERER (WebGL1 Color Grading + Framing + 2D Fallback)
        * ========================================================= */
       class VideoRenderer {
         constructor(canvas) {
@@ -1913,21 +1851,15 @@ self.addEventListener('fetch', (e) => {
                 }
                 vec3 col = texture2D(u_tex, uv).rgb;
                 if(u_bypass < 0.5){
-                  // Exposição
                   col *= pow(2.0, u_exp * 1.2);
-                  // Luzes (Highlights) & Sombras (Shadows) independentes
                   float lum = dot(col, vec3(0.299,0.587,0.114));
                   col += u_high * 0.30 * lum * lum;
                   col += u_shad * 0.28 * (1.0 - lum) * (1.0 - lum);
-                  // Contraste
                   col = (col - 0.5) * (1.0 + u_con * 0.85) + 0.5;
-                  // Temperatura
                   col.r += u_temp * 0.14;
                   col.b -= u_temp * 0.14;
-                  // Saturação
                   float g = dot(col, vec3(0.299,0.587,0.114));
                   col = mix(vec3(g), col, 1.0 + u_sat);
-                  // Vinheta
                   float d = distance(v_uv, vec2(0.5));
                   col *= 1.0 - smoothstep(0.32, 0.88, d) * u_vig * 0.85;
                 }
@@ -1980,7 +1912,6 @@ self.addEventListener('fetch', (e) => {
             this.canvas.width = targetW;
             this.canvas.height = targetH;
           }
-          // Cálculo Cover + Zoom + Pan
           const srcAR = srcW / srcH;
           const dstAR = targetW / targetH;
           let sx = 1, sy = 1;
@@ -2024,7 +1955,7 @@ self.addEventListener('fetch', (e) => {
       }
 
       /* =========================================================
-       * 7. EXPORT ENGINE (WAV, MP3, VIDEO MUXING)
+       * 6. EXPORT ENGINE (WAV, MP3, VIDEO MUXING)
        * ========================================================= */
       const ExportEngine = {
         cancelFlag: false,
@@ -2130,19 +2061,17 @@ self.addEventListener('fetch', (e) => {
       };
 
       /* =========================================================
-       * 8. CONTROLADOR PRINCIPAL (ÁUDIO, VÍDEO, WAVEFORM, UI)
+       * 7. CONTROLADOR PRINCIPAL (ÁUDIO, VÍDEO, WAVEFORM, UI)
        * ========================================================= */
       const $ = (id) => document.getElementById(id);
       const hiddenVideo = $('hiddenVideo');
       const previewRenderer = new VideoRenderer($('videoPreviewCanvas'));
-      const demoSourceCanvas = document.createElement('canvas');
-      demoSourceCanvas.width = 720; demoSourceCanvas.height = 1280;
-      const demoSourceCtx = demoSourceCanvas.getContext('2d');
 
       let audioCtx = null;
       let loadedBuffer = null;
+      let mediaMode = 'none'; // 'none' | 'buffer' | 'video_stream'
+      let mediaElSource = null;
       let currentFileName = '';
-      let isDemoMode = false;
       let hasVideoSource = false;
       let videoObjUrl = null;
       let waveformPeaks = null;
@@ -2155,6 +2084,98 @@ self.addEventListener('fetch', (e) => {
       let videoExpanded = false;
       let eqMathCtx = null;
       let toastTimer = null;
+
+      function hasLoadedMedia() {
+        return Boolean(loadedBuffer || (mediaMode === 'video_stream' && hasVideoSource && isFinite(hiddenVideo.duration) && hiddenVideo.duration > 0));
+      }
+
+      function getMediaDuration() {
+        if (loadedBuffer) return loadedBuffer.duration;
+        if (mediaMode === 'video_stream' && isFinite(hiddenVideo.duration) && hiddenVideo.duration > 0) return hiddenVideo.duration;
+        return 0;
+      }
+
+      function getMediaElementSource() {
+        if (!mediaElSource) {
+          mediaElSource = audioCtx.createMediaElementSource(hiddenVideo);
+        }
+        return mediaElSource;
+      }
+
+      function disconnectLiveNodes() {
+        if (mediaElSource) {
+          try { mediaElSource.disconnect(); } catch (e) {}
+        }
+        if (liveNodes && liveNodes.finalOut) {
+          try { liveNodes.finalOut.disconnect(); } catch (e) {}
+        }
+        liveNodes = null;
+      }
+
+      function decodeAudioSafe(ctx, arrayBuffer) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const ok = (b) => { if (!settled) { settled = true; resolve(b); } };
+          const fail = (e) => { if (!settled) { settled = true; reject(e); } };
+          try {
+            const p = ctx.decodeAudioData(arrayBuffer, ok, fail);
+            if (p && typeof p.then === 'function') p.then(ok, fail);
+          } catch (e) {
+            fail(e);
+          }
+        });
+      }
+
+      function seekVideo(el, sec) {
+        return new Promise((resolve) => {
+          if (!el || el.readyState < 1) { resolve(); return; }
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            el.removeEventListener('seeked', finish);
+            resolve();
+          };
+          el.addEventListener('seeked', finish, { once: true });
+          setTimeout(finish, 600);
+          try {
+            const maxD = isFinite(el.duration) && el.duration > 0 ? Math.max(0, el.duration - 0.02) : sec;
+            el.currentTime = Math.max(0, Math.min(maxD, sec));
+          } catch (e) { finish(); }
+        });
+      }
+
+      function loadVideoElement(url) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const cleanup = () => {
+            hiddenVideo.removeEventListener('loadedmetadata', onOk);
+            hiddenVideo.removeEventListener('loadeddata', onOk);
+            hiddenVideo.removeEventListener('error', onErr);
+          };
+          const onOk = () => {
+            if (settled) return;
+            if (isFinite(hiddenVideo.duration) && hiddenVideo.duration > 0) {
+              settled = true; cleanup(); resolve();
+            }
+          };
+          const onErr = () => {
+            if (settled) return;
+            settled = true; cleanup(); reject(new Error('O navegador não conseguiu abrir o codec deste vídeo.'));
+          };
+          hiddenVideo.addEventListener('loadedmetadata', onOk);
+          hiddenVideo.addEventListener('loadeddata', onOk);
+          hiddenVideo.addEventListener('error', onErr);
+          setTimeout(() => {
+            if (settled) return;
+            settled = true; cleanup();
+            if (isFinite(hiddenVideo.duration) && hiddenVideo.duration > 0) resolve();
+            else reject(new Error('Tempo limite ao carregar metadados do vídeo.'));
+          }, 12000);
+          hiddenVideo.src = url;
+          hiddenVideo.load();
+        });
+      }
 
       function fmtTime(sec) {
         if (!isFinite(sec) || sec < 0) return '00:00.0';
@@ -2192,8 +2213,13 @@ self.addEventListener('fetch', (e) => {
           try { activeSrcNode.onended = null; activeSrcNode.stop(); } catch (e) {}
           activeSrcNode = null;
         }
-        if (isPlaying && audioCtx) {
-          playheadSec = Math.min(Store.state.trimOut || (loadedBuffer ? loadedBuffer.duration : 0), playOffsetSec + (audioCtx.currentTime - playStartCtxTime));
+        if (isPlaying) {
+          const maxD = Store.state.trimOut || getMediaDuration();
+          if (mediaMode === 'buffer' && audioCtx) {
+            playheadSec = Math.min(maxD, playOffsetSec + (audioCtx.currentTime - playStartCtxTime));
+          } else if (mediaMode === 'video_stream') {
+            playheadSec = Math.min(maxD, hiddenVideo.currentTime || playheadSec);
+          }
         }
         isPlaying = false;
         hiddenVideo.pause();
@@ -2202,48 +2228,158 @@ self.addEventListener('fetch', (e) => {
       }
 
       async function startPlayback(fromSec) {
-        if (!loadedBuffer) { showToast('Importe uma mídia ou toque em Demo'); return; }
+        if (!hasLoadedMedia()) { showToast('Toque em Mídia para importar um vídeo ou áudio'); return; }
         await ensureAudioCtx();
         stopPlayback();
 
         const s = Store.state;
+        const dur = getMediaDuration();
         const tIn = Math.max(0, s.trimIn);
-        const tOut = Math.min(loadedBuffer.duration, s.trimOut > tIn ? s.trimOut : loadedBuffer.duration);
+        const tOut = Math.min(dur, s.trimOut > tIn ? s.trimOut : dur);
         let pos = (fromSec !== undefined) ? fromSec : playheadSec;
         if (pos < tIn || pos >= tOut - 0.05) pos = tIn;
 
         const remDur = Math.max(0.05, tOut - pos);
-        const src = audioCtx.createBufferSource();
-        src.buffer = loadedBuffer;
 
-        const now = audioCtx.currentTime + 0.015;
-        liveNodes = DSPFactory.buildChain(audioCtx, src, audioCtx.destination, s, loadedBuffer, pos, remDur, now);
-        src.start(now, pos, remDur);
+        if (mediaMode === 'buffer' && loadedBuffer) {
+          disconnectLiveNodes();
+          const src = audioCtx.createBufferSource();
+          src.buffer = loadedBuffer;
 
-        activeSrcNode = src;
-        playStartCtxTime = now;
-        playOffsetSec = pos;
-        playheadSec = pos;
-        isPlaying = true;
+          const now = audioCtx.currentTime + 0.015;
+          liveNodes = DSPFactory.buildChain(audioCtx, src, audioCtx.destination, s, loadedBuffer, pos, remDur, now);
+          src.start(now, pos, remDur);
 
-        if (hasVideoSource && !isDemoMode) {
-          hiddenVideo.currentTime = pos;
-          hiddenVideo.play().catch(() => {});
+          activeSrcNode = src;
+          playStartCtxTime = now;
+          playOffsetSec = pos;
+          playheadSec = pos;
+          isPlaying = true;
+
+          if (hasVideoSource) {
+            hiddenVideo.muted = true;
+            hiddenVideo.currentTime = pos;
+            hiddenVideo.play().catch(() => {});
+          }
+
+          src.onended = () => {
+            if (!isPlaying) return;
+            if (Store.state.loopTrim) {
+              startPlayback(Store.state.trimIn);
+            } else {
+              stopPlayback();
+              playheadSec = Store.state.trimIn;
+              drawWaveform();
+            }
+          };
+        } else if (mediaMode === 'video_stream') {
+          disconnectLiveNodes();
+          const src = getMediaElementSource();
+          const now = audioCtx.currentTime;
+          liveNodes = DSPFactory.buildChain(audioCtx, src, audioCtx.destination, s, null, tIn, tOut - tIn, now);
+
+          hiddenVideo.muted = false;
+          hiddenVideo.volume = 1.0;
+          await seekVideo(hiddenVideo, pos);
+          playheadSec = pos;
+          isPlaying = true;
+          try {
+            await hiddenVideo.play();
+          } catch (e) {
+            stopPlayback();
+            showToast('Toque novamente em Play para iniciar o vídeo.');
+            return;
+          }
         }
 
         $('playIcon').classList.add('hidden');
         $('pauseIcon').classList.remove('hidden');
+      }
 
-        src.onended = () => {
-          if (!isPlaying) return;
-          if (Store.state.loopTrim) {
-            startPlayback(Store.state.trimIn);
-          } else {
-            stopPlayback();
-            playheadSec = Store.state.trimIn;
-            drawWaveform();
-          }
+      // Captura áudio processado no modo Vídeo Direto (.MOV) para exportação WAV/MP3 ou Auto-LUFS
+      async function captureStreamAudioToBuffer(s, titleText) {
+        stopPlayback();
+        await ensureAudioCtx();
+        disconnectLiveNodes();
+        ExportEngine.cancelFlag = false;
+
+        const dur = getMediaDuration();
+        const tIn = Math.max(0, s.trimIn);
+        const tOut = Math.min(dur, s.trimOut > tIn ? s.trimOut : dur);
+        const clipDur = Math.max(0.2, tOut - tIn);
+
+        const modal = $('exportModal');
+        modal.classList.remove('hidden');
+        $('expModalTitle').textContent = titleText;
+        $('expModalPct').textContent = '0%';
+        $('expModalBar').style.width = '0%';
+        $('expModalStatus').textContent = 'Processando áudio direto do .MOV...';
+        $('expModalEta').textContent = `${Math.ceil(clipDur)}s`;
+
+        const chunksL = [], chunksR = [];
+        let totalLen = 0;
+        const proc = audioCtx.createScriptProcessor(4096, 2, 2);
+        const silent = audioCtx.createGain();
+        silent.gain.value = 0;
+
+        const src = getMediaElementSource();
+        const capState = { ...s, abProcessed: true, deListen: false };
+        const capNodes = DSPFactory.buildChain(audioCtx, src, proc, capState, null, tIn, clipDur, audioCtx.currentTime);
+        proc.connect(silent);
+        silent.connect(audioCtx.destination);
+
+        let capturing = false;
+        proc.onaudioprocess = (ev) => {
+          if (!capturing) return;
+          const inL = ev.inputBuffer.getChannelData(0);
+          const inR = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : inL;
+          chunksL.push(new Float32Array(inL));
+          chunksR.push(new Float32Array(inR));
+          totalLen += inL.length;
         };
+
+        try {
+          hiddenVideo.muted = false;
+          hiddenVideo.volume = 1.0;
+          await seekVideo(hiddenVideo, tIn);
+          capturing = true;
+          await hiddenVideo.play();
+
+          await new Promise((resolve) => {
+            const tick = () => {
+              if (ExportEngine.cancelFlag || hiddenVideo.ended) { resolve(); return; }
+              const cur = hiddenVideo.currentTime;
+              const elapsed = Math.max(0, cur - tIn);
+              DSPFactory.processStreamDynamics(audioCtx, capNodes, capState, cur, tIn, tOut);
+              const pct = Math.min(99, Math.round((elapsed / clipDur) * 100));
+              $('expModalPct').textContent = `${pct}%`;
+              $('expModalBar').style.width = `${pct}%`;
+              $('expModalEta').textContent = `${Math.max(0, Math.ceil(clipDur - elapsed))}s`;
+              if (cur >= tOut - 0.02) resolve();
+              else requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          });
+        } finally {
+          capturing = false;
+          hiddenVideo.pause();
+          try { proc.disconnect(); } catch (e) {}
+          try { silent.disconnect(); } catch (e) {}
+          disconnectLiveNodes();
+          modal.classList.add('hidden');
+        }
+
+        if (ExportEngine.cancelFlag || totalLen < 128) throw new Error('Cancelado');
+
+        const outBuf = audioCtx.createBuffer(2, totalLen, audioCtx.sampleRate);
+        const oL = outBuf.getChannelData(0), oR = outBuf.getChannelData(1);
+        let offset = 0;
+        for (let i = 0; i < chunksL.length; i++) {
+          oL.set(chunksL[i], offset);
+          oR.set(chunksR[i], offset);
+          offset += chunksL[i].length;
+        }
+        return outBuf;
       }
 
       function computePeaks(buf) {
@@ -2259,58 +2395,78 @@ self.addEventListener('fetch', (e) => {
 
       async function loadFile(file) {
         stopPlayback();
+        disconnectLiveNodes();
         await ensureAudioCtx();
-        showToast('Decodificando mídia...');
-        try {
-          const ab = await file.arrayBuffer();
-          loadedBuffer = await audioCtx.decodeAudioData(ab.slice(0));
-          currentFileName = file.name;
-          isDemoMode = false;
-          const isVid = file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(file.name);
-          hasVideoSource = isVid;
+        showToast('Carregando mídia...');
 
-          if (videoObjUrl) URL.revokeObjectURL(videoObjUrl);
+        const isVid = file.type.startsWith('video/') || file.type === 'video/quicktime' || /\.(mp4|mov|m4v|webm|3gp)$/i.test(file.name);
+        loadedBuffer = null;
+        waveformPeaks = null;
+        mediaMode = 'none';
+        hasVideoSource = false;
+
+        try {
+          if (videoObjUrl) { URL.revokeObjectURL(videoObjUrl); videoObjUrl = null; }
+
+          // 1. Se for vídeo (.MOV / .MP4), carrega primeiro no <video> nativo para garantir compatibilidade e metadados
           if (isVid) {
             videoObjUrl = URL.createObjectURL(file);
-            hiddenVideo.src = videoObjUrl;
-            hiddenVideo.load();
+            await loadVideoElement(videoObjUrl);
+            hasVideoSource = true;
+            await seekVideo(hiddenVideo, 0.01);
           }
 
+          // 2. Tenta decodificar o áudio para memória (sem duplicar RAM com .slice(0));
+          // arquivos > 120 MB ou .MOV com atoms QuickTime incompatíveis caem automaticamente no Modo Vídeo Direto.
+          const MAX_DECODE_BYTES = 120 * 1024 * 1024;
+          if (!isVid || file.size <= MAX_DECODE_BYTES) {
+            try {
+              const ab = await file.arrayBuffer();
+              loadedBuffer = await decodeAudioSafe(audioCtx, ab);
+              mediaMode = 'buffer';
+              computePeaks(loadedBuffer);
+            } catch (decodeErr) {
+              if (!isVid) throw new Error('Formato de áudio não suportado para decodificação.');
+              loadedBuffer = null;
+              mediaMode = 'video_stream';
+            }
+          } else {
+            mediaMode = 'video_stream';
+          }
+
+          const dur = getMediaDuration();
+          if (!dur || dur <= 0) throw new Error('Não foi possível identificar a duração da mídia.');
+
+          currentFileName = file.name;
           Store.state.trimIn = 0;
-          Store.state.trimOut = loadedBuffer.duration;
+          Store.state.trimOut = dur;
           playheadSec = 0;
-          computePeaks(loadedBuffer);
+
+          if (hasVideoSource) {
+            hiddenVideo.muted = (mediaMode === 'buffer');
+            hiddenVideo.volume = 1.0;
+          }
+
           $('headerFileName').textContent = file.name;
           $('waveformEmptyHint').classList.add('hidden');
-          $('videoMonitorWrap').classList.toggle('hidden', !isVid);
+          $('videoMonitorWrap').classList.toggle('hidden', !hasVideoSource);
           Store.notify();
           drawWaveform();
-          updateIntegratedLufs();
-          showToast(`Carregado: ${file.name}`);
-        } catch (e) {
-          showToast('Formato não suportado para decodificação.');
-        }
-      }
 
-      async function loadDemo() {
-        stopPlayback();
-        await ensureAudioCtx();
-        loadedBuffer = DemoGenerator.createAudioBuffer(audioCtx);
-        currentFileName = 'Demo Estúdio AV';
-        isDemoMode = true;
-        hasVideoSource = true;
-        Store.state.trimIn = 0.4;
-        Store.state.trimOut = 11.4;
-        playheadSec = 0.4;
-        computePeaks(loadedBuffer);
-        $('headerFileName').textContent = currentFileName;
-        $('waveformEmptyHint').classList.add('hidden');
-        $('videoMonitorWrap').classList.remove('hidden');
-        Store.notify();
-        drawWaveform();
-        updateIntegratedLufs();
-        showToast('Demo carregado!');
-        startPlayback(0.4);
+          if (mediaMode === 'buffer') {
+            updateIntegratedLufs();
+            showToast(`Carregado: ${file.name}`);
+          } else {
+            $('valLufsInt').textContent = '--.- LUFS';
+            $('valTruePeak').textContent = 'Modo .MOV';
+            showToast(`Vídeo carregado (modo direto): ${file.name}`);
+          }
+        } catch (e) {
+          hasVideoSource = false;
+          mediaMode = 'none';
+          $('videoMonitorWrap').classList.add('hidden');
+          showToast(e.message || 'Erro ao carregar mídia (.MOV/MP4).');
+        }
       }
 
       // Renderiza a waveform interativa em alta resolução com regiões e alças de Trim
@@ -2330,12 +2486,12 @@ self.addEventListener('fetch', (e) => {
         const W = rect.width, H = rect.height;
         ctx.clearRect(0, 0, W, H);
 
-        if (!loadedBuffer || !waveformPeaks) {
+        if (!hasLoadedMedia()) {
           ctx.restore();
           return;
         }
 
-        const dur = loadedBuffer.duration || 1;
+        const dur = getMediaDuration() || 1;
         const s = Store.state;
         const tIn = Math.max(0, s.trimIn);
         const tOut = s.trimOut > tIn ? Math.min(dur, s.trimOut) : dur;
@@ -2343,14 +2499,27 @@ self.addEventListener('fetch', (e) => {
         const xOut = (tOut / dur) * W;
         const xPlay = (Math.max(0, Math.min(dur, playheadSec)) / dur) * W;
 
-        const n = waveformPeaks.length;
-        const barW = W / n;
-        for (let i = 0; i < n; i++) {
-          const x = i * barW;
-          const h = Math.max(2, waveformPeaks[i] * (H * 0.84));
-          const inTrim = x + barW >= xIn && x <= xOut;
-          ctx.fillStyle = inTrim ? (x <= xPlay ? '#22d3ee' : 'rgba(255,255,255,0.34)') : 'rgba(255,255,255,0.10)';
-          ctx.fillRect(x + 0.5, (H - h) / 2, Math.max(1, barW - 1), h);
+        if (loadedBuffer && waveformPeaks) {
+          const n = waveformPeaks.length;
+          const barW = W / n;
+          for (let i = 0; i < n; i++) {
+            const x = i * barW;
+            const h = Math.max(2, waveformPeaks[i] * (H * 0.84));
+            const inTrim = x + barW >= xIn && x <= xOut;
+            ctx.fillStyle = inTrim ? (x <= xPlay ? '#22d3ee' : 'rgba(255,255,255,0.34)') : 'rgba(255,255,255,0.10)';
+            ctx.fillRect(x + 0.5, (H - h) / 2, Math.max(1, barW - 1), h);
+          }
+        } else {
+          // Timeline limpa para modo Vídeo Direto (.MOV)
+          ctx.fillStyle = 'rgba(34,211,238,0.12)';
+          ctx.fillRect(xIn, 4, Math.max(0, xOut - xIn), H - 8);
+          ctx.fillStyle = 'rgba(34,211,238,0.30)';
+          ctx.fillRect(xIn, 4, Math.max(0, Math.min(xOut, xPlay) - xIn), H - 8);
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.font = '600 10px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Áudio direto do vídeo · Arraste para navegar ou cortar', W / 2, H / 2);
         }
 
         // Regiões fora do corte (Trim)
@@ -2414,7 +2583,7 @@ self.addEventListener('fetch', (e) => {
       }
 
       function showLufsQuickBanner() {
-        if (!loadedBuffer) return;
+        if (!hasLoadedMedia()) return;
         $('presetQuickLufsBtn').textContent = `Auto-Nivelar (${Store.state.lufsTarget} LUFS)`;
         $('presetLufsBanner').classList.remove('hidden');
       }
@@ -2456,7 +2625,7 @@ self.addEventListener('fetch', (e) => {
             if (lk) applyColorLook(lk);
             Store.state.activePresetId = sc.id;
             Store.notify();
-            if (isPlaying) startPlayback(playheadSec);
+            if (isPlaying && mediaMode === 'buffer') startPlayback(playheadSec);
             if (sc.id !== 'sc_zerar_tudo') showLufsQuickBanner();
             showToast(`Cena: ${sc.name}`);
           };
@@ -2480,7 +2649,7 @@ self.addEventListener('fetch', (e) => {
             Object.assign(Store.state, JSON.parse(JSON.stringify(ap.patch)));
             Store.state.activePresetId = ap.id;
             Store.notify();
-            if (isPlaying) startPlayback(playheadSec);
+            if (isPlaying && mediaMode === 'buffer') startPlayback(playheadSec);
             if (ap.id !== 'audio_neutro') showLufsQuickBanner();
             showToast(`Áudio: ${ap.name}`);
           };
@@ -2531,7 +2700,7 @@ self.addEventListener('fetch', (e) => {
             Object.assign(Store.state, JSON.parse(JSON.stringify(p.patch)));
             Store.state.activePresetId = p.id;
             Store.notify();
-            if (isPlaying && sc !== 'cor') startPlayback(playheadSec);
+            if (isPlaying && sc !== 'cor' && mediaMode === 'buffer') startPlayback(playheadSec);
             if (sc !== 'cor') showLufsQuickBanner();
             showToast(`Carregado: ${p.name}`);
           };
@@ -2602,7 +2771,7 @@ self.addEventListener('fetch', (e) => {
         $('slRevDamp').value = s.reverbDamp; $('valRevDamp').textContent = `${(s.reverbDamp / 1000).toFixed(1)} kHz`;
 
         // Trim & Video
-        const dur = loadedBuffer ? loadedBuffer.duration : 0;
+        const dur = getMediaDuration();
         const tOut = s.trimOut > s.trimIn ? s.trimOut : dur;
         $('dockTrimIn').textContent = `IN ${fmtTime(s.trimIn)}`;
         $('dockTrimOut').textContent = `OUT ${fmtTime(tOut)}`;
@@ -2688,54 +2857,79 @@ self.addEventListener('fetch', (e) => {
 
       function mainLoop() {
         const s = Store.state;
-        if (isPlaying && audioCtx && loadedBuffer) {
-          playheadSec = Math.min(s.trimOut || loadedBuffer.duration, playOffsetSec + (audioCtx.currentTime - playStartCtxTime));
+        const dur = getMediaDuration();
+        if (isPlaying && audioCtx && hasLoadedMedia()) {
+          const tIn = Math.max(0, s.trimIn);
+          const tOut = s.trimOut > tIn ? Math.min(dur, s.trimOut) : dur;
+
+          if (mediaMode === 'buffer') {
+            playheadSec = Math.min(tOut, playOffsetSec + (audioCtx.currentTime - playStartCtxTime));
+            if (hasVideoSource && Math.abs(hiddenVideo.currentTime - playheadSec) > 0.12) {
+              hiddenVideo.currentTime = playheadSec;
+            }
+          } else if (mediaMode === 'video_stream') {
+            playheadSec = Math.min(dur, hiddenVideo.currentTime || playheadSec);
+            if (playheadSec >= tOut - 0.03 || hiddenVideo.ended) {
+              if (s.loopTrim) {
+                hiddenVideo.currentTime = tIn;
+                hiddenVideo.play().catch(() => {});
+                playheadSec = tIn;
+              } else {
+                stopPlayback();
+                playheadSec = tIn;
+                hiddenVideo.currentTime = tIn;
+              }
+            }
+          }
+
           $('timeCurrent').textContent = fmtTime(playheadSec);
           drawWaveform();
 
-          // Sincroniza vídeo real se houver drift > 0.12s
-          if (hasVideoSource && !isDemoMode && Math.abs(hiddenVideo.currentTime - playheadSec) > 0.12) {
-            hiddenVideo.currentTime = playheadSec;
-          }
-
-          // Atualiza medidores de Gate & De-Esser a partir das curvas pré-calculadas
+          // Atualiza medidores de Gate & De-Esser (Buffer Mode ou Stream Mode ao vivo)
           if (liveNodes) {
-            const elapsed = Math.max(0, audioCtx.currentTime - playStartCtxTime);
-            const idx = Math.floor(elapsed / 0.01);
-            if (liveNodes._gateCurve && idx < liveNodes._gateCurve.length) {
-              const gDb = gainToDb(liveNodes._gateCurve[idx]);
-              $('valGateGr').textContent = `${gDb.toFixed(1)} dB`;
-              $('barGateGr').style.width = `${Math.min(100, (Math.abs(gDb) / 40) * 100)}%`;
-              $('gateLed').className = (s.gateOn && gDb < -1.5)
-                ? 'w-2.5 h-2.5 rounded-full bg-[#f59e0b] shadow-[0_0_8px_#f59e0b]'
-                : (s.gateOn ? 'w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]' : 'w-2.5 h-2.5 rounded-full bg-zinc-700');
+            let gDb = 0, dDb = 0;
+            if (liveNodes._isStreamMode) {
+              const dyn = DSPFactory.processStreamDynamics(audioCtx, liveNodes, s, playheadSec, tIn, tOut);
+              gDb = dyn.gateDb;
+              dDb = dyn.deDb;
+            } else {
+              const elapsed = Math.max(0, audioCtx.currentTime - playStartCtxTime);
+              const idx = Math.floor(elapsed / 0.01);
+              if (liveNodes._gateCurve && idx < liveNodes._gateCurve.length) gDb = gainToDb(liveNodes._gateCurve[idx]);
+              if (liveNodes._deCurve && idx < liveNodes._deCurve.length) dDb = liveNodes._deCurve[idx];
             }
-            if (liveNodes._deCurve && idx < liveNodes._deCurve.length) {
-              const dDb = liveNodes._deCurve[idx];
-              $('valDeEsserGr').textContent = `${dDb.toFixed(1)} dB`;
-              $('barDeEsserGr').style.width = `${Math.min(100, (Math.abs(dDb) / 12) * 100)}%`;
-            }
+
+            $('valGateGr').textContent = `${gDb.toFixed(1)} dB`;
+            $('barGateGr').style.width = `${Math.min(100, (Math.abs(gDb) / 40) * 100)}%`;
+            $('gateLed').className = (s.gateOn && gDb < -1.5)
+              ? 'w-2.5 h-2.5 rounded-full bg-[#f59e0b] shadow-[0_0_8px_#f59e0b]'
+              : (s.gateOn ? 'w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]' : 'w-2.5 h-2.5 rounded-full bg-zinc-700');
+
+            $('valDeEsserGr').textContent = `${dDb.toFixed(1)} dB`;
+            $('barDeEsserGr').style.width = `${Math.min(100, (Math.abs(dDb) / 12) * 100)}%`;
 
             // Medidores L/R, LUFS curto prazo, Comp GR, Limiter GR
-            liveNodes.anL.getFloatTimeDomainData(bufL);
-            liveNodes.anR.getFloatTimeDomainData(bufR);
-            let pL = 0, pR = 0, sq = 0;
-            for (let i = 0; i < bufL.length; i++) {
-              const aL = Math.abs(bufL[i]), aR = Math.abs(bufR[i]);
-              if (aL > pL) pL = aL; if (aR > pR) pR = aR;
-              sq += aL * aL + aR * aR;
-            }
-            const dbL = gainToDb(pL), dbR = gainToDb(pR), maxDb = Math.max(dbL, dbR);
-            const rmsDb = gainToDb(Math.sqrt(sq / (bufL.length * 2)));
-            shortLufs = shortLufs * 0.9 + (rmsDb - 0.7) * 0.1;
+            if (liveNodes.anL && liveNodes.anR) {
+              liveNodes.anL.getFloatTimeDomainData(bufL);
+              liveNodes.anR.getFloatTimeDomainData(bufR);
+              let pL = 0, pR = 0, sq = 0;
+              for (let i = 0; i < bufL.length; i++) {
+                const aL = Math.abs(bufL[i]), aR = Math.abs(bufR[i]);
+                if (aL > pL) pL = aL; if (aR > pR) pR = aR;
+                sq += aL * aL + aR * aR;
+              }
+              const dbL = gainToDb(pL), dbR = gainToDb(pR), maxDb = Math.max(dbL, dbR);
+              const rmsDb = gainToDb(Math.sqrt(sq / (bufL.length * 2)));
+              shortLufs = shortLufs * 0.9 + (rmsDb - 0.7) * 0.1;
 
-            $('meterL').style.width = `${Math.max(0, Math.min(100, ((dbL + 48) / 48) * 100))}%`;
-            $('meterR').style.width = `${Math.max(0, Math.min(100, ((dbR + 48) / 48) * 100))}%`;
-            $('dockPeakDb').textContent = maxDb <= -58 ? '-∞ dB' : `${maxDb.toFixed(1)} dB`;
-            $('dockClipLed').className = maxDb > -0.3
-              ? 'px-1 rounded text-[8px] font-bold bg-[#f43f5e] text-white'
-              : 'px-1 rounded text-[8px] font-bold bg-white/5 text-zinc-600';
-            $('valLufsShort').textContent = shortLufs <= -55 ? '--.- LUFS' : `${shortLufs.toFixed(1)} LUFS`;
+              $('meterL').style.width = `${Math.max(0, Math.min(100, ((dbL + 48) / 48) * 100))}%`;
+              $('meterR').style.width = `${Math.max(0, Math.min(100, ((dbR + 48) / 48) * 100))}%`;
+              $('dockPeakDb').textContent = maxDb <= -58 ? '-∞ dB' : `${maxDb.toFixed(1)} dB`;
+              $('dockClipLed').className = maxDb > -0.3
+                ? 'px-1 rounded text-[8px] font-bold bg-[#f43f5e] text-white'
+                : 'px-1 rounded text-[8px] font-bold bg-white/5 text-zinc-600';
+              $('valLufsShort').textContent = shortLufs <= -55 ? '--.- LUFS' : `${shortLufs.toFixed(1)} LUFS`;
+            }
 
             const cGr = liveNodes.comp.reduction || 0;
             $('valCompGr').textContent = `${cGr.toFixed(1)} dB`;
@@ -2751,14 +2945,9 @@ self.addEventListener('fetch', (e) => {
         // Renderização do Monitor de Vídeo (WebGL)
         if (hasVideoSource && !$('videoMonitorWrap').classList.contains('hidden')) {
           const stageH = $('videoStageOuter').clientHeight || 136;
-          let srcEl, sw, sh;
-          if (isDemoMode) {
-            DemoGenerator.drawDemoVideoFrame(demoSourceCtx, 720, 1280, playheadSec);
-            srcEl = demoSourceCanvas; sw = 720; sh = 1280;
-          } else if (hiddenVideo.readyState >= 2) {
-            srcEl = hiddenVideo; sw = hiddenVideo.videoWidth || 720; sh = hiddenVideo.videoHeight || 1280;
-          }
-          if (srcEl) {
+          if (hiddenVideo.readyState >= 2) {
+            const sw = hiddenVideo.videoWidth || 720;
+            const sh = hiddenVideo.videoHeight || 1280;
             const dims = getTargetAspectDims(sw, sh, s.aspect, 480);
             const vp = $('videoViewportBox');
             const dispAR = dims.w / dims.h;
@@ -2767,7 +2956,7 @@ self.addEventListener('fetch', (e) => {
             if (dispW > maxW) { dispW = maxW; dispH = Math.round(dispW / dispAR); }
             vp.style.width = `${dispW}px`;
             vp.style.height = `${dispH}px`;
-            previewRenderer.render(srcEl, sw, sh, dims.w, dims.h, s);
+            previewRenderer.render(hiddenVideo, sw, sh, dims.w, dims.h, s);
           }
         }
 
@@ -2846,6 +3035,8 @@ self.addEventListener('fetch', (e) => {
        * Binding de Eventos
        * --------------------------------------------------------- */
       function bindEvents() {
+        window.addEventListener('resize', drawWaveform);
+
         // Abas
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           btn.onclick = () => {
@@ -2896,12 +3087,12 @@ self.addEventListener('fetch', (e) => {
         const wfPosSec = (clientX) => {
           const r = wfBox.getBoundingClientRect();
           const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
-          return ratio * (loadedBuffer ? loadedBuffer.duration : 0);
+          return ratio * getMediaDuration();
         };
         wfBox.addEventListener('pointerdown', (e) => {
-          if (!loadedBuffer) return;
+          if (!hasLoadedMedia()) return;
           wfBox.setPointerCapture(e.pointerId);
-          const r = wfBox.getBoundingClientRect(), dur = loadedBuffer.duration;
+          const r = wfBox.getBoundingClientRect(), dur = getMediaDuration();
           const x = e.clientX - r.left;
           const xIn = (Store.state.trimIn / dur) * r.width;
           const xOut = ((Store.state.trimOut || dur) / dur) * r.width;
@@ -2910,14 +3101,14 @@ self.addEventListener('fetch', (e) => {
           else {
             wfMode = 'scrub';
             playheadSec = wfPosSec(e.clientX);
-            if (hasVideoSource && !isDemoMode) hiddenVideo.currentTime = playheadSec;
-            if (isPlaying) startPlayback(playheadSec);
+            if (hasVideoSource) hiddenVideo.currentTime = playheadSec;
+            if (isPlaying && mediaMode === 'buffer') startPlayback(playheadSec);
             drawWaveform();
           }
         });
         wfBox.addEventListener('pointermove', (e) => {
-          if (!wfMode || !loadedBuffer) return;
-          const t = wfPosSec(e.clientX), dur = loadedBuffer.duration;
+          if (!wfMode || !hasLoadedMedia()) return;
+          const t = wfPosSec(e.clientX), dur = getMediaDuration();
           if (wfMode === 'in') {
             Store.state.trimIn = Math.max(0, Math.min((Store.state.trimOut || dur) - 0.3, t));
             if (playheadSec < Store.state.trimIn) playheadSec = Store.state.trimIn;
@@ -2928,7 +3119,7 @@ self.addEventListener('fetch', (e) => {
             Store.notify();
           } else if (wfMode === 'scrub') {
             playheadSec = t;
-            if (hasVideoSource && !isDemoMode) hiddenVideo.currentTime = playheadSec;
+            if (hasVideoSource) hiddenVideo.currentTime = playheadSec;
             drawWaveform();
           }
         });
@@ -2940,34 +3131,41 @@ self.addEventListener('fetch', (e) => {
         // Transporte
         $('playBtn').onclick = () => { if (isPlaying) stopPlayback(); else startPlayback(); };
         $('rewBtn').onclick = () => {
+          if (!hasLoadedMedia()) return;
           playheadSec = Math.max(Store.state.trimIn, playheadSec - 3);
-          if (isPlaying) startPlayback(playheadSec); else drawWaveform();
+          if (hasVideoSource) hiddenVideo.currentTime = playheadSec;
+          if (isPlaying && mediaMode === 'buffer') startPlayback(playheadSec); else drawWaveform();
         };
         $('fwdBtn').onclick = () => {
-          const maxT = Store.state.trimOut || (loadedBuffer ? loadedBuffer.duration : 0);
+          if (!hasLoadedMedia()) return;
+          const maxT = Store.state.trimOut || getMediaDuration();
           playheadSec = Math.min(maxT, playheadSec + 3);
-          if (isPlaying) startPlayback(playheadSec); else drawWaveform();
+          if (hasVideoSource) hiddenVideo.currentTime = playheadSec;
+          if (isPlaying && mediaMode === 'buffer') startPlayback(playheadSec); else drawWaveform();
         };
         $('loopTrimBtn').onclick = () => { Store.state.loopTrim = !Store.state.loopTrim; Store.notify(); };
-        $('fileInput').addEventListener('change', (e) => { if (e.target.files[0]) loadFile(e.target.files[0]); });
-        $('demoBtn').onclick = loadDemo;
+        $('fileInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (f) loadFile(f);
+        });
 
         // Trim Fino
         const nudgeTrim = (which, delta) => {
-          if (!loadedBuffer) return;
+          if (!hasLoadedMedia()) return;
           Store.pushSnapshot();
-          const dur = loadedBuffer.duration;
+          const dur = getMediaDuration();
           if (which === 'in') Store.state.trimIn = Math.max(0, Math.min((Store.state.trimOut || dur) - 0.3, Store.state.trimIn + delta));
           else Store.state.trimOut = Math.min(dur, Math.max(Store.state.trimIn + 0.3, (Store.state.trimOut || dur) + delta));
           Store.notify(); updateIntegratedLufs();
         };
         $('trimInMinus').onclick = () => nudgeTrim('in', -0.1);
         $('trimInPlus').onclick = () => nudgeTrim('in', 0.1);
-        $('trimInHere').onclick = () => { if (!loadedBuffer) return; Store.pushSnapshot(); Store.state.trimIn = Math.min((Store.state.trimOut || loadedBuffer.duration) - 0.3, playheadSec); Store.notify(); updateIntegratedLufs(); };
+        $('trimInHere').onclick = () => { if (!hasLoadedMedia()) return; Store.pushSnapshot(); Store.state.trimIn = Math.min((Store.state.trimOut || getMediaDuration()) - 0.3, playheadSec); Store.notify(); updateIntegratedLufs(); };
         $('trimOutMinus').onclick = () => nudgeTrim('out', -0.1);
         $('trimOutPlus').onclick = () => nudgeTrim('out', 0.1);
-        $('trimOutHere').onclick = () => { if (!loadedBuffer) return; Store.pushSnapshot(); Store.state.trimOut = Math.max(Store.state.trimIn + 0.3, playheadSec); Store.notify(); updateIntegratedLufs(); };
-        $('resetTrimBtn').onclick = () => { if (!loadedBuffer) return; Store.pushSnapshot(); Store.state.trimIn = 0; Store.state.trimOut = loadedBuffer.duration; Store.notify(); updateIntegratedLufs(); showToast('Corte resetado'); };
+        $('trimOutHere').onclick = () => { if (!hasLoadedMedia()) return; Store.pushSnapshot(); Store.state.trimOut = Math.max(Store.state.trimIn + 0.3, playheadSec); Store.notify(); updateIntegratedLufs(); };
+        $('resetTrimBtn').onclick = () => { if (!hasLoadedMedia()) return; Store.pushSnapshot(); Store.state.trimIn = 0; Store.state.trimOut = getMediaDuration(); Store.notify(); updateIntegratedLufs(); showToast('Corte resetado'); };
 
         // Framing, Safe Zones, Color Reset
         document.querySelectorAll('[data-aspect]').forEach((b) => { b.onclick = () => { Store.pushSnapshot(); Store.state.aspect = b.dataset.aspect; Store.notify(); }; });
@@ -3007,7 +3205,7 @@ self.addEventListener('fetch', (e) => {
             Store.notify();
           });
           if (restart) {
-            el.addEventListener('change', () => { if (isPlaying) startPlayback(playheadSec); });
+            el.addEventListener('change', () => { if (isPlaying && mediaMode === 'buffer') startPlayback(playheadSec); });
           }
           bindDoubleTapReset(el, () => {
             const def = el.dataset.default;
@@ -3015,7 +3213,7 @@ self.addEventListener('fetch', (e) => {
             Store.pushSnapshot();
             Store.state[key] = isFloat ? parseFloat(def) : parseInt(def, 10);
             Store.notify();
-            if (restart && isPlaying) startPlayback(playheadSec);
+            if (restart && isPlaying && mediaMode === 'buffer') startPlayback(playheadSec);
             showToast('Valor restaurado');
           });
         };
@@ -3051,7 +3249,7 @@ self.addEventListener('fetch', (e) => {
         const bindSw = (id, key, restart = false) => {
           $(id).addEventListener('change', (e) => {
             Store.pushSnapshot(); Store.state[key] = e.target.checked; Store.notify();
-            if (restart && isPlaying) startPlayback(playheadSec);
+            if (restart && isPlaying && mediaMode === 'buffer') startPlayback(playheadSec);
           });
         };
         bindSw('swGate', 'gateOn', true);
@@ -3088,19 +3286,28 @@ self.addEventListener('fetch', (e) => {
 
         // Auto-Nivelar LUFS
         $('btnAutoLufs').onclick = async () => {
-          if (!loadedBuffer) { showToast('Carregue uma mídia primeiro'); return; }
+          if (!hasLoadedMedia()) { showToast('Carregue uma mídia primeiro'); return; }
           const btn = $('btnAutoLufs');
           btn.disabled = true; btn.textContent = 'Medindo LUFS...';
           try {
-            const rendered = await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, Store.state);
-            const { lufs } = await DSPFactory.measureLufs(rendered);
+            const rendered = (mediaMode === 'buffer' && loadedBuffer)
+              ? await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, Store.state)
+              : await captureStreamAudioToBuffer(Store.state, 'Medindo LUFS (.MOV)');
+            const { lufs, peakDb } = await DSPFactory.measureLufs(rendered);
             if (lufs <= -65) { showToast('Sinal muito silencioso'); return; }
             const delta = Store.state.lufsTarget - lufs;
             Store.pushSnapshot();
             Store.state.masterDb = Math.max(-18, Math.min(18, Math.round((Store.state.masterDb + delta) * 2) / 2));
             Store.notify();
-            await updateIntegratedLufs();
+            if (mediaMode === 'buffer') {
+              await updateIntegratedLufs();
+            } else {
+              $('valLufsInt').textContent = `${Store.state.lufsTarget.toFixed(1)} LUFS`;
+              $('valTruePeak').textContent = peakDb <= -60 ? 'Peak: -∞' : `Peak: ${Math.min(-1, peakDb + delta).toFixed(1)} dB`;
+            }
             showToast(`Nivelado para ${Store.state.lufsTarget} LUFS!`);
+          } catch (e) {
+            if (e.message !== 'Cancelado') showToast(e.message || 'Erro ao medir LUFS');
           } finally {
             btn.disabled = false;
             btn.textContent = `Auto-Nivelar (${Store.state.lufsTarget} LUFS)`;
@@ -3123,7 +3330,7 @@ self.addEventListener('fetch', (e) => {
             const arr = JSON.parse(await f.text());
             if (Array.isArray(arr)) {
               Store.customPresets = [...Store.customPresets, ...arr];
-              localStorage.setItem(CFG.PRESETS_KEY, JSON.stringify(Store.customPresets));
+              try { localStorage.setItem(CFG.PRESETS_KEY, JSON.stringify(Store.customPresets)); } catch (err2) {}
               renderCustomPresets();
               showToast('Presets importados!');
             }
@@ -3132,101 +3339,133 @@ self.addEventListener('fetch', (e) => {
 
         // Exportar WAV / MP3 / Vídeo / sw.js
         $('btnExportWav').onclick = async () => {
-          if (!loadedBuffer) { showToast('Carregue uma mídia primeiro'); return; }
-          showToast('Renderizando WAV...');
-          const rendered = await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, Store.state);
-          const blob = ExportEngine.encodeWav(rendered);
-          const base = (currentFileName || 'audio').replace(/\.[^.]+$/, '');
-          await ExportEngine.shareOrDownload(blob, `${base}_master.wav`);
-          showToast('WAV exportado!');
+          if (!hasLoadedMedia()) { showToast('Carregue uma mídia primeiro'); return; }
+          try {
+            showToast('Renderizando WAV...');
+            const rendered = (mediaMode === 'buffer' && loadedBuffer)
+              ? await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, Store.state)
+              : await captureStreamAudioToBuffer(Store.state, 'Exportando WAV (.MOV)');
+            const blob = ExportEngine.encodeWav(rendered);
+            const base = (currentFileName || 'audio').replace(/\.[^.]+$/, '');
+            await ExportEngine.shareOrDownload(blob, `${base}_master.wav`);
+            showToast('WAV exportado!');
+          } catch (e) {
+            if (e.message !== 'Cancelado') showToast(e.message || 'Erro ao exportar WAV');
+          }
         };
 
         $('btnExportMp3').onclick = async () => {
-          if (!loadedBuffer) { showToast('Carregue uma mídia primeiro'); return; }
-          showToast('Codificando MP3 320k...');
+          if (!hasLoadedMedia()) { showToast('Carregue uma mídia primeiro'); return; }
           try {
-            const rendered = await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, Store.state);
+            showToast('Codificando MP3 320k...');
+            const rendered = (mediaMode === 'buffer' && loadedBuffer)
+              ? await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, Store.state)
+              : await captureStreamAudioToBuffer(Store.state, 'Exportando MP3 (.MOV)');
             const blob = await ExportEngine.encodeMp3(rendered, 320, () => {});
             const base = (currentFileName || 'audio').replace(/\.[^.]+$/, '');
             await ExportEngine.shareOrDownload(blob, `${base}_master.mp3`);
             showToast('MP3 exportado!');
-          } catch (e) { showToast(e.message || 'Erro MP3'); }
+          } catch (e) {
+            if (e.message !== 'Cancelado') showToast(e.message || 'Erro MP3');
+          }
         };
 
         $('btnExportVideo').onclick = async () => {
-          if (!loadedBuffer) { showToast('Carregue uma mídia ou Demo primeiro'); return; }
+          if (!hasLoadedMedia()) { showToast('Importe um vídeo primeiro'); return; }
+          if (!hasVideoSource) { showToast('Esta mídia é apenas áudio. Use WAV ou MP3.'); return; }
           const mime = ExportEngine.getVideoMime();
           if (!mime) { showToast('Exportação de vídeo não suportada neste navegador'); return; }
 
           stopPlayback();
+          disconnectLiveNodes();
+          await ensureAudioCtx();
           ExportEngine.cancelFlag = false;
           const modal = $('exportModal');
           modal.classList.remove('hidden');
           $('expModalTitle').textContent = 'Exportando Vídeo Master';
-          $('expModalPct').textContent = '10%';
-          $('expModalBar').style.width = '10%';
-          $('expModalStatus').textContent = 'Renderizando áudio DSP...';
+          $('expModalPct').textContent = '5%';
+          $('expModalBar').style.width = '5%';
+          $('expModalStatus').textContent = 'Preparando áudio e vídeo...';
           $('expModalEta').textContent = '--s';
+
+          let muxCtx = null;
+          let bufSrc = null;
+          let rec = null;
 
           try {
             const s = Store.state;
+            const dur = getMediaDuration();
             const tIn = Math.max(0, s.trimIn);
-            const tOut = Math.min(loadedBuffer.duration, s.trimOut > tIn ? s.trimOut : loadedBuffer.duration);
+            const tOut = Math.min(dur, s.trimOut > tIn ? s.trimOut : dur);
             const clipDur = Math.max(0.2, tOut - tIn);
 
-            const renderedAudio = await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, s);
-            if (ExportEngine.cancelFlag) throw new Error('Cancelado');
-
-            const sw = isDemoMode ? 720 : (hasVideoSource ? (hiddenVideo.videoWidth || 720) : 720);
-            const sh = isDemoMode ? 1280 : (hasVideoSource ? (hiddenVideo.videoHeight || 1280) : 1280);
+            const sw = hiddenVideo.videoWidth || 720;
+            const sh = hiddenVideo.videoHeight || 1280;
             const dims = getTargetAspectDims(sw, sh, s.aspect, s.exportRes);
 
             const expCanvas = document.createElement('canvas');
             const expRenderer = new VideoRenderer(expCanvas);
-            const muxCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const bufSrc = muxCtx.createBufferSource();
-            bufSrc.buffer = renderedAudio;
-            const streamDest = muxCtx.createMediaStreamDestination();
-            bufSrc.connect(streamDest);
+            let streamDest = null;
+            let expNodes = null;
+            const expState = { ...s, abProcessed: true, deListen: false };
+
+            if (mediaMode === 'buffer' && loadedBuffer) {
+              $('expModalStatus').textContent = 'Renderizando áudio DSP...';
+              const renderedAudio = await ExportEngine.renderTrimmedAudioOffline(loadedBuffer, s);
+              if (ExportEngine.cancelFlag) throw new Error('Cancelado');
+
+              muxCtx = new (window.AudioContext || window.webkitAudioContext)();
+              bufSrc = muxCtx.createBufferSource();
+              bufSrc.buffer = renderedAudio;
+              streamDest = muxCtx.createMediaStreamDestination();
+              bufSrc.connect(streamDest);
+              hiddenVideo.muted = true;
+            } else {
+              // Modo Vídeo Direto (.MOV) -> grava áudio DSP direto do elemento <video>
+              streamDest = audioCtx.createMediaStreamDestination();
+              const src = getMediaElementSource();
+              expNodes = DSPFactory.buildChain(audioCtx, src, streamDest, expState, null, tIn, clipDur, audioCtx.currentTime);
+              hiddenVideo.muted = false;
+              hiddenVideo.volume = 1.0;
+            }
 
             const vStream = expCanvas.captureStream(30);
             const combined = new MediaStream([...vStream.getVideoTracks(), ...streamDest.stream.getAudioTracks()]);
             const chunks = [];
-            const rec = new MediaRecorder(combined, { mimeType: mime.mime, videoBitsPerSecond: 5000000, audioBitsPerSecond: 192000 });
+            rec = new MediaRecorder(combined, { mimeType: mime.mime, videoBitsPerSecond: 5000000, audioBitsPerSecond: 192000 });
             rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
 
-            const recDone = new Promise((res) => { rec.onstop = () => { muxCtx.close().catch(() => {}); res(); }; });
+            const recDone = new Promise((res) => {
+              rec.onstop = () => {
+                if (muxCtx) muxCtx.close().catch(() => {});
+                res();
+              };
+            });
 
-            if (hasVideoSource && !isDemoMode) {
-              hiddenVideo.currentTime = tIn;
-              await new Promise((r) => setTimeout(r, 120));
-              await hiddenVideo.play().catch(() => {});
-        $('downloadSwBtn').onclick = () => { PWAManager.downloadSw(); showToast('sw.js v3.1 baixado!'); };
-      }
+            await seekVideo(hiddenVideo, tIn);
+            expRenderer.render(hiddenVideo, sw, sh, dims.w, dims.h, s);
+            await hiddenVideo.play().catch(() => {});
 
             $('expModalStatus').textContent = 'Gravando vídeo (tempo real)...';
             const t0 = performance.now();
             rec.start(250);
-            bufSrc.start(0);
+            if (bufSrc) bufSrc.start(0);
 
             await new Promise((resolve) => {
               const tick = () => {
-                if (ExportEngine.cancelFlag) { resolve(); return; }
-                const elapsed = (performance.now() - t0) / 1000;
+                if (ExportEngine.cancelFlag || hiddenVideo.ended) { resolve(); return; }
+                const elapsed = mediaMode === 'video_stream'
+                  ? Math.max(0, hiddenVideo.currentTime - tIn)
+                  : (performance.now() - t0) / 1000;
+                if (expNodes) {
+                  DSPFactory.processStreamDynamics(audioCtx, expNodes, expState, hiddenVideo.currentTime, tIn, tOut);
+                }
                 const pct = Math.min(99, Math.round(15 + (elapsed / clipDur) * 84));
                 $('expModalPct').textContent = `${pct}%`;
                 $('expModalBar').style.width = `${pct}%`;
                 $('expModalEta').textContent = `${Math.max(0, Math.ceil(clipDur - elapsed))}s`;
 
-                if (isDemoMode) {
-                  DemoGenerator.drawDemoVideoFrame(demoSourceCtx, 720, 1280, tIn + elapsed);
-                  expRenderer.render(demoSourceCanvas, 720, 1280, dims.w, dims.h, s);
-                } else if (hasVideoSource) {
-                  expRenderer.render(hiddenVideo, sw, sh, dims.w, dims.h, s);
-                } else {
-                  DemoGenerator.drawDemoVideoFrame(demoSourceCtx, 720, 1280, tIn + elapsed);
-                  expRenderer.render(demoSourceCanvas, 720, 1280, dims.w, dims.h, s);
-                }
+                expRenderer.render(hiddenVideo, sw, sh, dims.w, dims.h, s);
 
                 if (elapsed >= clipDur) resolve();
                 else requestAnimationFrame(tick);
@@ -3235,9 +3474,10 @@ self.addEventListener('fetch', (e) => {
             });
 
             hiddenVideo.pause();
-            try { bufSrc.stop(); } catch (e) {}
-            if (rec.state === 'recording') rec.stop();
+            if (bufSrc) { try { bufSrc.stop(); } catch (e) {} }
+            if (rec && rec.state === 'recording') rec.stop();
             await recDone;
+            if (expNodes) disconnectLiveNodes();
 
             if (!ExportEngine.cancelFlag) {
               ExportEngine.lastVideoBlob = new Blob(chunks, { type: mime.mime });
@@ -3250,6 +3490,8 @@ self.addEventListener('fetch', (e) => {
               showToast('Exportação cancelada');
             }
           } catch (e) {
+            if (muxCtx) muxCtx.close().catch(() => {});
+            disconnectLiveNodes();
             if (!ExportEngine.cancelFlag) showToast(e.message || 'Erro na exportação');
           } finally {
             modal.classList.add('hidden');
@@ -3262,7 +3504,7 @@ self.addEventListener('fetch', (e) => {
           const base = (currentFileName || 'video').replace(/\.[^.]+$/, '');
           ExportEngine.shareOrDownload(ExportEngine.lastVideoBlob, `${base}_master.${ExportEngine.lastVideoExt}`);
         };
-        $('downloadSwBtn').onclick = () => { PWAManager.downloadSw(); showToast('sw.js v3.0 baixado!'); };
+        $('downloadSwBtn').onclick = () => { PWAManager.downloadSw(); showToast('sw.js v3.2 baixado!'); };
       }
 
       /* ---------------------------------------------------------
